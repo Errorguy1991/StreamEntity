@@ -11,3 +11,6 @@ hls/
 android/.gradle/
 android/**/build/
 android/local.properties
+ios/build/
+ios/ipa_stage/
+ios/StreamEntity.xcodeproj/

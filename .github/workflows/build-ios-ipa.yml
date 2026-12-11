@@ -1,0 +1,72 @@
+name: Build iOS & iPadOS IPA
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - "index.html"
+      - "assets/**"
+      - ".github/workflows/build-ios-ipa.yml"
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Build Unsigned IPA (iOS & iPadOS)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync latest web UI into iOS bundle
+        run: |
+          mkdir -p ios/StreamEntity/www/assets
+          cp index.html ios/StreamEntity/www/index.html
+          cp -R assets/* ios/StreamEntity/www/assets/
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build StreamEntity.app (Release, Unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project StreamEntity.xcodeproj \
+            -scheme StreamEntity \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            clean build
+
+      - name: Package .ipa for SideStore / Sideloadly
+        working-directory: ios
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/StreamEntity.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: StreamEntity.app not found at $APP_PATH"
+            exit 1
+          fi
+          mkdir -p ipa_stage/Payload
+          cp -R "$APP_PATH" ipa_stage/Payload/
+          cd ipa_stage
+          zip -r -y "../StreamEntity-iOS-iPadOS.ipa" Payload
+          cd ..
+          ls -lh StreamEntity-iOS-iPadOS.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StreamEntity-iOS-iPadOS-IPA
+          path: ios/StreamEntity-iOS-iPadOS.ipa
+          retention-days: 90

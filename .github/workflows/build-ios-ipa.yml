@@ -20,6 +20,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Install gomobile & gobind
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          go install golang.org/x/mobile/cmd/gobind@latest
+          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+          "$(go env GOPATH)/bin/gomobile" init
+
+      - name: Build Go BitTorrent StreamEngine.xcframework
+        working-directory: ios/engine
+        run: |
+          go mod tidy
+          gomobile bind -target=ios -iosversion=15.0 -o ../StreamEngine.xcframework .
+
       - name: Sync latest web UI into iOS bundle
         run: |
           mkdir -p ios/StreamEntity/www/assets

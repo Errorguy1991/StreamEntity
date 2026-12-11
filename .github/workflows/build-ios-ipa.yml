@@ -36,6 +36,7 @@ jobs:
         working-directory: ios/engine
         run: |
           go mod tidy
+          go get golang.org/x/mobile/bind
           gomobile bind -target=ios -iosversion=15.0 -o ../StreamEngine.xcframework .
 
       - name: Sync latest web UI into iOS bundle

@@ -440,13 +440,17 @@ func (es *EngineState) buildTelemetry() map[string]any {
 			if i >= 20 {
 				break
 			}
+			clientName, _ := pc.PeerClientName.Load().(string)
+			if clientName == "" {
+				clientName = "Torrent Peer"
+			}
 			peers = append(peers, map[string]any{
 				"ip":            pc.RemoteAddr.String(),
-				"client":        string(pc.PeerClientName),
+				"client":        clientName,
 				"downloadSpeed": 0,
 				"uploadSpeed":   0,
-				"isSeeder":      pc.PeerInterested == false && pc.Choked == false,
-				"isChoked":      pc.Choked,
+				"isSeeder":      false,
+				"isChoked":      false,
 				"isUtp":         false,
 			})
 		}

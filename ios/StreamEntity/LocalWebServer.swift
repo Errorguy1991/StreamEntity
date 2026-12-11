@@ -11,12 +11,13 @@ final class LocalWebServer {
                 ?? FileManager.default.temporaryDirectory
             let cachePath = cachesURL.appendingPathComponent("StreamEntityTorrents").path
 
+            var boundPort: Int = 0
             var error: NSError?
-            let boundPort = StreamengineStart(cachePath, wwwPath, 3000, &error)
-            if let error = error {
+            let ok = StreamengineStart(cachePath, wwwPath, 3000, &boundPort, &error)
+            if !ok, let error = error {
                 print("[StreamEntity] Engine start error: \(error.localizedDescription)")
             }
-            let finalPort = boundPort > 0 ? UInt16(boundPort) : 3000
+            let finalPort = (ok && boundPort > 0) ? UInt16(boundPort) : 3000
             self.port = finalPort
             DispatchQueue.main.async {
                 completion(finalPort)

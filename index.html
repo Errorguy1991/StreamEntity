@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class="native-android">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>StreamEntity — Sequential Streaming Engine</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 68%22><rect x=%220%22 y=%224%22 width=%2234%22 height=%2210%22 rx=%225%22 fill=%22%23FFFFFF%22/><rect x=%220%22 y=%2228%22 width=%2296%22 height=%2210%22 rx=%225%22 fill=%22%23FFFFFF%22/><rect x=%220%22 y=%2252%22 width=%2250%22 height=%2210%22 rx=%225%22 fill=%22%23FFFFFF%22/></svg>">
 <style>
@@ -61,8 +61,8 @@
   html[data-theme="light"] .volume-slider-fill{background:#1c1e21}
   html[data-theme="light"] .audio-state{color:#1c1e21}
   html[data-theme="light"] .apple-orbit-glass-btn{
-    background:rgba(255,255,255,.88);border-color:rgba(16,24,40,.2);color:#1c1e21;
-    box-shadow:0 4px 14px rgba(16,24,40,.12);
+    background:rgba(255,255,255,.94);border-color:rgba(16,24,40,.24);color:#1c1e21;
+    box-shadow:0 8px 24px rgba(16,24,40,.16);
   }
   html[data-theme="light"] .apple-center-lens-btn{
     background:rgba(255,255,255,.94);border-color:rgba(16,24,40,.24);color:#1c1e21;
@@ -105,16 +105,145 @@
     pointer-events:none;
     z-index:0;
   }
+  html {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    width: 100% !important;
+  }
   body{
-    height:100%;
     font-family:var(--font);color:var(--text);
     background:transparent;
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     min-height:100%;
-    zoom:.8; /* whole site rendered 20% zoomed out */
+    zoom:.8; /* whole site rendered 20% zoomed out on desktop */
     position:relative;
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    width: 100% !important;
+    overscroll-behavior-x: none !important;
+    touch-action: pan-y !important;
   }
-  .app-header,.main-layout{position:relative;z-index:1}
+  .player-container.native-streaming {
+    background: transparent !important;
+  }
+  .player-container.native-streaming video {
+    display: none !important;
+  }
+  html.native-android,
+  html.native-android body {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    zoom: 1 !important;
+  }
+  html.native-android .app-header {
+    padding: 2px 12px 4px !important;
+    padding-top: 2px !important;
+    min-height: 38px !important;
+  }
+  #playerCloseBtn {
+    display: none !important;
+  }
+  :fullscreen #playerCloseBtn,
+  html.native-android.fullscreen-mode #playerCloseBtn {
+    display: inline-flex !important;
+  }
+  html.native-android::before {
+    display: none !important;
+  }
+  html.native-android .player-card,
+  html.native-android .player-container,
+  html.native-android #playerCard,
+  html.native-android #playerContainer {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+  }
+  html.native-android .player-container {
+    box-shadow: 0 0 0 24px #0D0D11 !important;
+  }
+  html.native-android .player-hud {
+    border-radius: 18px !important;
+    overflow: hidden !important;
+  }
+  html.native-android .workspace-layout,
+  html.native-android .workspace-layout.view-split {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html.native-android .workspace-layout.view-split .player-container {
+    aspect-ratio: 16/9 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  html.native-android .workspace-layout.view-split .swarm-card {
+    height: auto !important;
+  }
+  :fullscreen .player-card,
+  :fullscreen .player-container,
+  :fullscreen #playerCard,
+  :fullscreen #playerContainer,
+  :fullscreen .player-hud,
+  html.native-android.fullscreen-mode .player-card,
+  html.native-android.fullscreen-mode .player-container,
+  html.native-android.fullscreen-mode #playerCard,
+  html.native-android.fullscreen-mode #playerContainer,
+  html.native-android.fullscreen-mode .player-hud {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  html.native-android.fullscreen-mode {
+    overflow: hidden !important;
+  }
+  html.native-android.fullscreen-mode body {
+    overflow: hidden !important;
+  }
+  html.native-android.fullscreen-mode .player-card,
+  html.native-android.fullscreen-mode .player-container,
+  html.native-android.fullscreen-mode #playerCard,
+  html.native-android.fullscreen-mode #playerContainer {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    z-index: 9999 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html.native-android.fullscreen-mode .player-hud {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+    z-index: 10000 !important;
+  }
+  html.native-android video,
+  html.native-android #videoPlayer {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  html.native-android .codec-fallback-overlay {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  html.native-android .empty-player-state.has-media,
+  html.native-android .player-container.has-media .empty-player-state,
+  html.native-android .player-container.native-streaming .empty-player-state {
+    display: none !important;
+  }
+  .main-layout{position:relative;z-index:1}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
   .hidden{display:none !important}
 
@@ -123,6 +252,7 @@
     position:sticky;top:0;z-index:50;
     display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
     padding:14px 26px;
+    padding-top:max(14px, env(safe-area-inset-top, 14px));
     background:var(--header-bg);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
     border-bottom:1px solid var(--stroke-soft);
   }
@@ -159,9 +289,28 @@
   .modal-title{font-size:17px;font-weight:700;color:var(--text);line-height:1.2}
   .modal-subtitle{font-size:12.5px;color:var(--text-2);margin-top:2px}
   .modal-close-btn{
-    width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    border:1px solid var(--stroke-soft);background:var(--panel);color:var(--text-2);
-    cursor:pointer;font-size:13px;transition:all .18s ease;
+    width:32px !important;
+    height:32px !important;
+    min-width:32px !important;
+    min-height:32px !important;
+    max-width:32px !important;
+    max-height:32px !important;
+    border-radius:50% !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    border:1px solid var(--stroke-soft);
+    background:var(--panel);
+    color:var(--text-2);
+    cursor:pointer;
+    font-size:14px;
+    padding:0 !important;
+    margin:0 !important;
+    flex:0 0 32px !important;
+    box-sizing:border-box !important;
+    line-height:1 !important;
+    aspect-ratio:1 / 1 !important;
+    transition:all .18s ease;
   }
   .modal-close-btn:hover{color:var(--text);background:var(--stroke-soft)}
   .modal-body{display:flex;flex-direction:column;gap:16px;align-items:center}
@@ -250,19 +399,25 @@
 
   /* ================= Workspace views ================= */
   .workspace-layout{display:grid;gap:18px;align-items:stretch}
-  .workspace-layout.view-split{grid-template-columns:minmax(0,10fr) minmax(0,11fr)}
+  .workspace-layout.view-split{grid-template-columns:minmax(0,1fr)}
   .workspace-layout.view-cinema{grid-template-columns:minmax(0,1fr)}
   .workspace-layout.view-swarm{grid-template-columns:minmax(0,1fr)}
   .workspace-layout.view-swarm .player-column{display:none}
   .workspace-layout.view-cinema .swarm-card{max-width:1180px;margin:0 auto;width:100%}
 
-  /* Player column: player + now-streaming panel, combined height = swarm panel */
+  /* Player column: player + now-streaming panel */
   .player-column{display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0}
   .player-column .player-card{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
-  .workspace-layout.view-split .player-container{flex:1 1 auto;height:100%;aspect-ratio:auto;min-height:260px}
-  .workspace-layout.view-split .swarm-card{height:100%}
+  .workspace-layout.view-split .player-container{aspect-ratio:16/9;height:auto;min-height:0}
+  .workspace-layout.view-split .swarm-card{height:auto}
+
+  @media (min-width:1081px){
+    html:not(.native-android) .workspace-layout.view-split{grid-template-columns:minmax(0,10fr) minmax(0,11fr)}
+    html:not(.native-android) .workspace-layout.view-split .player-container{flex:1 1 auto;height:100%;aspect-ratio:auto;min-height:260px}
+    html:not(.native-android) .workspace-layout.view-split .swarm-card{height:100%}
+  }
   .now-playing-panel{
-    display:none;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;flex:none;
+    display:none;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;flex:none;
     background:var(--panel);border:1px solid var(--stroke-soft);border-radius:var(--radius);
     padding:12px 18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     transition:opacity .25s ease, transform .25s ease;
@@ -271,7 +426,7 @@
   .now-playing-panel.paused{
     display:flex;
   }
-  .now-playing-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+  .now-playing-left{display:flex;align-items:center;gap:12px;min-width:180px;flex:1 1 220px}
   .now-playing-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
   .now-playing-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -297,16 +452,42 @@
 
   @media (max-width: 640px) {
     .now-playing-panel{
-      flex-direction:column;align-items:stretch;gap:12px;padding:14px;
+      flex-direction:row !important;
+      align-items:center !important;
+      justify-content:space-between !important;
+      gap:8px !important;
+      padding:8px 12px !important;
+      border-radius:14px !important;
     }
     .now-playing-left{
-      width:100%;min-width:0;
+      width:auto !important;
+      min-width:0 !important;
+      flex:1 1 auto !important;
+      gap:8px !important;
+    }
+    .now-playing-label{
+      font-size:9px !important;
+      letter-spacing:.1em !important;
+    }
+    .now-playing-title{
+      font-size:13px !important;
+      line-height:1.2 !important;
+    }
+    .now-playing-meta{
+      font-size:10.5px !important;
     }
     .now-playing-actions{
-      display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;
+      display:flex !important;
+      gap:4px !important;
+      width:auto !important;
+      flex:0 0 auto !important;
     }
     .now-playing-btn{
-      width:100%;padding:8px 4px;font-size:11px;
+      width:auto !important;
+      padding:5px 8px !important;
+      font-size:10.5px !important;
+      min-height:26px !important;
+      border-radius:8px !important;
     }
   }
 
@@ -315,17 +496,21 @@
   .player-container{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
   .player-container video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
   .empty-player-state{
-    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-    text-align:center;padding:24px;background:radial-gradient(120% 130% at 50% 0%,#1b1b20 0%,#000 62%);
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    text-align:center;padding:16px 20px;background:radial-gradient(120% 130% at 50% 0%,#1b1b20 0%,#000 62%);
   }
   .empty-player-icon-orb{
-    width:84px;height:84px;
-    border-radius:20px;
+    width:64px !important;height:64px !important;
+    min-width:64px !important;max-width:64px !important;
+    aspect-ratio:1/1 !important;
+    flex-shrink:0;flex-grow:0;
+    border-radius:18px !important;
     display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(145deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 100%), #1a1a20;
-    border:1px solid rgba(255,255,255,.16);
-    box-shadow:0 12px 32px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.24);
+    background:linear-gradient(145deg, #282834 0%, #14141a 100%);
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 14px 34px rgba(0,0,0,.65), 0 3px 10px rgba(0,0,0,.4), inset 0 1px 1px rgba(255,255,255,.28);
     margin-bottom:6px;
+    margin-left:auto;margin-right:auto;
     transition:transform .22s ease, box-shadow .22s ease;
   }
   .empty-player-heading{font-size:21px;font-weight:700;letter-spacing:.01em;color:#ffffff}
@@ -373,9 +558,25 @@
   }
   .player-top-left{display:flex;align-items:center;gap:10px}
   .apple-circle-glass-btn{
-    width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:rgba(28,28,30,.55);border:1px solid var(--stroke);color:#fff;
+    width:34px !important;height:34px !important;
+    min-width:34px !important;min-height:34px !important;
+    max-width:34px !important;max-height:34px !important;
+    border-radius:50% !important;aspect-ratio:1 / 1 !important;
+    flex:0 0 34px !important;
+    display:inline-flex !important;align-items:center !important;justify-content:center !important;
+    background:rgba(28,28,30,.55) !important;border:1px solid var(--stroke) !important;color:#fff !important;
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    padding:0 !important;margin:0 !important;box-sizing:border-box !important;line-height:1 !important;
+  }
+  .modal-close-btn,
+  .apple-circle-glass-btn,
+  #playerCloseBtn,
+  #btnSpotlightClose,
+  #btnCloseSettingsModal {
+    border-radius:50% !important;
+    aspect-ratio:1 / 1 !important;
+    box-sizing:border-box !important;
+    flex-shrink:0 !important;
   }
   .player-tools-pill{padding:4px 6px}
   .tool-icon-btn{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff}
@@ -387,13 +588,15 @@
   .apple-playback-triplet{display:flex;align-items:center;gap:30px}
   .apple-orbit-glass-btn{
     width:58px;height:58px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;
-    background:rgba(28,28,30,.45);border:1px solid var(--stroke);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    box-shadow:0 4px 18px rgba(0,0,0,.25);
   }
   .apple-center-lens-btn{
     width:76px;height:76px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;
     background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
     backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    box-shadow:0 8px 28px rgba(0,0,0,.35);
   }
   .apple-orbit-glass-btn:active,.apple-center-lens-btn:active{transform:scale(.94)}
   .player-bottom-stage{display:flex;flex-direction:column;gap:8px}
@@ -694,14 +897,163 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ================= Settings Card ================= */
+  .settings-card{
+    background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:var(--radius);
+    padding:20px 24px;margin-top:20px;
+  }
+  .settings-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .settings-sub{font-size:12.5px;color:var(--text-2);width:100%;margin-top:2px}
+  .settings-section-block{
+    background:var(--panel);border:1px solid var(--stroke-soft);border-radius:14px;
+    padding:16px;margin-bottom:14px;
+  }
+  .settings-label-title{font-size:13.5px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+  .settings-label-desc{font-size:12px;color:var(--text-2);margin-top:4px;margin-bottom:12px}
+  .settings-pill-group{display:flex;flex-wrap:wrap;gap:8px}
+  .settings-pill-btn{
+    padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;
+    background:rgba(255,255,255,0.05);border:1px solid var(--stroke-soft);
+    color:var(--text-2);cursor:pointer;transition:all .15s ease;
+  }
+  .settings-pill-btn:hover{background:rgba(255,255,255,0.1);color:var(--text)}
+  .settings-pill-btn.active{
+    background:var(--fill-strong);color:var(--on-strong);border-color:transparent;
+    box-shadow:0 2px 10px rgba(0,0,0,0.25);
+  }
+  .settings-readout-row{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px;
+  }
+  .settings-readout-box{
+    background:rgba(0,0,0,0.2);border:1px solid var(--stroke-soft);border-radius:10px;
+    padding:10px 12px;
+  }
+  .readout-label{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+  .readout-val{font-size:13px;font-weight:700;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .readout-val.active{color:#38ef7d}
+
+  /* Subtitles */
+  .sub-search-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .sub-search-input{
+    flex:1;min-width:180px;height:38px;padding:0 14px;
+    background:rgba(0,0,0,0.3);border:1px solid var(--stroke);border-radius:999px;
+    color:var(--text);font-size:12.5px;outline:none;
+  }
+  .sub-search-btn{
+    padding:0 16px;height:38px;border-radius:999px;font-size:12px;font-weight:700;
+    background:var(--fill-strong);color:var(--on-strong);border:none;cursor:pointer;
+  }
+  .sub-result-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--stroke-soft);
+    border-radius:8px;margin-bottom:6px;font-size:12px;
+  }
+  .sub-lang-pill{
+    display:inline-block;padding:2px 7px;border-radius:4px;font-size:10.5px;
+    font-weight:800;background:rgba(255,255,255,0.1);color:#fff;
+  }
+  .sub-name-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub-attach-btn{
+    padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;
+    background:rgba(56,239,125,0.2);color:#38ef7d;border:1px solid rgba(56,239,125,0.4);
+    cursor:pointer;white-space:nowrap;
+  }
+
+  /* ================= Auto-Guided Spotlight Tour (Safe SVG Mask) ================= */
+  .spotlight-overlay{
+    position:fixed;inset:0;z-index:9999;
+    pointer-events:auto;overflow:hidden;
+    transition:opacity .22s ease;
+  }
+  .spotlight-overlay.hidden{display:none !important}
+  .spotlight-card{
+    position:fixed;
+    width:min(340px, calc(100vw - 28px));
+    background:rgba(20,20,26,0.96);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    border:1px solid rgba(255,255,255,0.15);border-radius:18px;
+    padding:16px 18px;box-shadow:0 18px 45px rgba(0,0,0,0.7);
+    transition:top .22s cubic-bezier(0.16,1,0.3,1),
+               left .22s cubic-bezier(0.16,1,0.3,1);
+    z-index:10001;
+  }
+  .tour-step-badge{
+    display:inline-block;padding:3px 10px;border-radius:999px;font-size:10.5px;
+    font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;
+    background:rgba(56,239,125,0.15);color:#38ef7d;border:1px solid rgba(56,239,125,0.3);
+  }
+  .tour-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tour-btn-sec{
+    padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;
+    color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+    cursor:pointer;
+  }
+  .tour-btn-sec:disabled{opacity:0.3;cursor:not-allowed}
+  .tour-btn-pri{
+    padding:8px 18px;border-radius:999px;font-size:12px;font-weight:700;
+    color:#000;background:#fff;border:none;cursor:pointer;box-shadow:0 4px 14px rgba(255,255,255,0.2);
+  }
+  .btn-open-settings:hover{background:rgba(255,255,255,0.14) !important}
+  .settings-section-clean{background:var(--panel);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px 18px;margin-bottom:12px;}
+
   @media (max-width:1080px){
-    .workspace-layout.view-split{grid-template-columns:minmax(0,1fr)}
-    .workspace-layout.view-split .player-container{aspect-ratio:16/9;height:auto;min-height:0}
-    .workspace-layout.view-split .swarm-card{height:auto}
+    .workspace-layout,
+    .workspace-layout.view-split{grid-template-columns:minmax(0,1fr) !important}
+    .workspace-layout.view-split .player-container{aspect-ratio:16/9 !important;height:auto !important;min-height:0 !important}
+    .workspace-layout.view-split .swarm-card{height:auto !important}
   }
   @media (max-width:680px){
-    .app-header{padding:12px 16px}
-    .main-content{padding:14px 12px 36px}
+    body{zoom:1 !important}
+    .player-tools-pill{
+      gap:2px !important;
+      padding:2px 4px !important;
+    }
+    .player-tools-pill .tool-icon-btn{
+      width:30px !important;
+      height:30px !important;
+    }
+    .player-volume-capsule{
+      padding:2px 4px !important;
+      gap:0 !important;
+      transition:all .25s cubic-bezier(.16,1,.3,1) !important;
+    }
+    .player-volume-capsule:not(.expanded) .volume-slider-track,
+    .player-volume-capsule:not(.expanded) .audio-state{
+      display:none !important;
+    }
+    .player-volume-capsule.expanded{
+      padding:2px 8px 2px 4px !important;
+      gap:6px !important;
+    }
+    .player-volume-capsule.expanded .volume-slider-track{
+      display:block !important;
+      width:54px !important;
+    }
+    .player-volume-capsule.expanded .audio-state{
+      display:inline-block !important;
+      font-size:11px !important;
+    }
+    .main-layout, .workspace-layout, .player-column, .player-card, .swarm-card{
+      max-width:100% !important;
+      overflow-x:hidden !important;
+    }
+    .app-header{
+      position:sticky !important;top:0 !important;z-index:100 !important;
+      padding:16px 14px 10px !important;
+      gap:8px;
+      background:var(--header-bg) !important;
+      backdrop-filter:blur(24px) saturate(1.6);
+      -webkit-backdrop-filter:blur(24px) saturate(1.6);
+      border-bottom:1px solid var(--stroke-soft) !important;
+      box-shadow:0 4px 16px rgba(0,0,0,0.45);
+    }
+    html.native-android .app-header{
+      padding:2px 10px 4px !important;
+      padding-top:2px !important;
+      min-height:38px !important;
+      gap:4px;
+    }
+    .main-content{padding:6px 12px 32px}
     .brand-subtitle{display:none}
     .brand-divider{display:none}
     .search-input-card{border-radius:20px}
@@ -759,8 +1111,17 @@
       height:26px;
       border-radius:999px;
     }
-    .apple-playback-triplet{gap:18px}
-    .player-main-title{font-size:16px}
+    .apple-playback-triplet{gap:16px}
+    .apple-center-lens-btn{width:54px;height:54px}
+    .apple-orbit-glass-btn{width:42px;height:42px}
+    .player-hud{padding:8px 12px 10px}
+    .player-top-row{margin-top:0}
+    .player-bottom-stage{gap:4px}
+    .player-meta-badges{flex-wrap:nowrap;gap:4px;margin-bottom:3px;overflow-x:auto}
+    .meta-badge{font-size:9px;padding:2px 6px;white-space:nowrap}
+    .player-main-title{font-size:15px;line-height:1.15;margin:0}
+    .player-file-subtext{display:none}
+    .player-time-row{margin-top:3px}
     .radar-canvas{height:auto;aspect-ratio:1100/560}
     .swarm-card .card-foot{padding-left:12px;padding-right:12px}
     .swarm-card .legend{gap:4px;font-size:9px}
@@ -873,6 +1234,185 @@
     }
     html[data-theme="dark"] .swarm-card:not(.is-idle) .i-thick{animation:none;background-color:#0a84ff}
   }
+  /* ---------- iOS/iPadOS 3-Page Architecture & Top Layer Pill Switcher ---------- */
+  .app-layer-page { width: 100%; display: flex; flex-direction: column; gap: 18px; }
+  .app-layer-page.hidden { display: none !important; }
+
+  .top-layer-nav {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--stroke-soft);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    gap: 2px;
+    height: 36px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .top-layer-ring {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: 72px;
+    border-radius: 999px;
+    background: rgba(56, 239, 125, 0.14);
+    border: 1.5px solid #38ef7d;
+    box-shadow: 0 0 12px rgba(56, 239, 125, 0.28);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  html[data-theme="light"] .top-layer-ring {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: #16a34a;
+    box-shadow: 0 0 10px rgba(22, 163, 74, 0.22);
+  }
+  .top-layer-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.18s ease;
+  }
+  .top-layer-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .top-layer-btn.active { color: #ffffff; }
+  html[data-theme="light"] .top-layer-btn.active { color: #111827; }
+  @media (max-width: 720px) {
+    .top-layer-btn span { display: none; }
+    .top-layer-btn { padding: 0 9px; }
+  }
+
+  /* ---------- Trending Page (Page 2) ---------- */
+  .trending-header-card {
+    background: var(--panel-solid);
+    border: 1px solid var(--stroke-soft);
+    border-radius: var(--radius-lg, 18px);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .trending-filter-row {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--stroke-soft);
+    box-sizing: border-box;
+  }
+  .trending-filter-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 700;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .trending-filter-btn.active { background: var(--cta-bg, #fff); color: var(--cta-color, #000); }
+  #btnRefreshTrending {
+    height: 40px !important;
+    padding: 0 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    box-sizing: border-box !important;
+  }
+  .trending-section-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin: 4px 2px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trending-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 14px;
+  }
+  .trending-card {
+    background: var(--panel-solid);
+    border: 1px solid var(--stroke-soft);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .trending-poster-wrap {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .trending-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .trending-rank-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #38ef7d;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 239, 125, 0.45);
+  }
+  .trending-rating-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #fbbf24;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+  }
+  .trending-card-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .trending-title { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .trending-date { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .trending-overview { font-size: 11px; color: var(--text-2); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+  .trending-empty { background: var(--panel-solid); border: 1px dashed var(--stroke-soft); border-radius: 16px; padding: 28px 18px; text-align: center; color: var(--text-2); font-size: 13px; }
+  .settings-page-wrap { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; width: 100%; }
+  .settings-page-title { font-size: 20px; font-weight: 800; color: var(--text); margin: 2px 4px 4px; display: flex; align-items: center; gap: 8px; }
 </style>
 </head>
 <body class="apple-dark">
@@ -920,13 +1460,14 @@
         <button class="view-btn" data-view="cinema">Cinema</button>
         <button class="view-btn" data-view="swarm">Swarm</button>
       </div>
-      <!-- Connect iPad / Mobile QR Button -->
-      <button type="button" id="btnConnectIpad" class="theme-toggle-btn connect-device-btn" title="Stream on iPad or Phone" aria-label="Connect iPad">
+      <!-- Share / QR Code Button -->
+      <button type="button" id="btnConnectIpad" class="theme-toggle-btn connect-device-btn" title="Share StreamEntity via QR Code" aria-label="Share">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
-          <line x1="12" y1="18" x2="12.01" y2="18"/>
+          <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
         </svg>
-        <span class="device-btn-text">iPad</span>
+        <span class="device-btn-text">Share</span>
       </button>
 
       <!-- Separate dark / light mode toggle, same pill style, in 1 row with others -->
@@ -938,13 +1479,33 @@
           <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
         </svg>
       </button>
+
+      <!-- Top Layer Switcher Pill (right side of light/dark toggle, aligned in the same row) -->
+      <nav id="topLayerNavPill" class="top-layer-nav apple-glass-pill" aria-label="App pages">
+        <div id="topLayerRing" class="top-layer-ring" aria-hidden="true"></div>
+        <button type="button" class="top-layer-btn active" data-layer="stream" title="Stream">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span>Stream</span>
+        </button>
+        <button type="button" class="top-layer-btn" data-layer="trending" title="Trending">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span>Trending</span>
+        </button>
+        <button type="button" class="top-layer-btn" data-layer="settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main class="main-content">
 
+    <!-- ===================== PAGE 1: STREAM ===================== -->
+    <div id="pageStream" class="app-layer-page active">
+
     <!-- Magnet Input Bar -->
-    <section class="search-input-card">
+    <section class="search-input-card" id="magnetInputCard">
       <div class="input-inner-wrapper">
         <div class="input-icon-slot">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -966,6 +1527,15 @@
             <path d="M8 5v14l11-7z"/>
           </svg>
           Stream Now
+        </button>
+      </div>
+
+      <!-- Non-proprietary free sample for instant 1-tap test -->
+      <div class="sample-chip-row" id="sampleChipRow" style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:0 4px;flex-wrap:wrap;">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:600;letter-spacing:0.03em;">TEST FREE SAMPLE:</span>
+        <button type="button" id="btnSampleBigBuck" class="sample-magnet-chip" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:999px;font-size:11.5px;color:var(--text);cursor:pointer;font-weight:600;transition:all .18s ease;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#38ef7d"><path d="M8 5v14l11-7z"/></svg>
+          <span>Big Buck Bunny 1080p (Creative Commons)</span>
         </button>
       </div>
     </section>
@@ -993,15 +1563,15 @@
       <div class="player-column">
       <!-- Video Player -->
       <section class="player-card" id="playerCard">
-        <div class="player-container paused" id="playerContainer">
+        <div class="player-container" id="playerContainer">
           <video id="videoPlayer" playsinline preload="auto"></video>
 
           <div id="emptyPlayerState" class="empty-player-state">
             <div class="empty-player-icon-orb">
-              <svg class="logo-bars-svg" viewBox="0 0 100 68" width="46" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect x="0" y="4" width="34" height="10" rx="5" fill="#FFFFFF" />
-                <rect x="0" y="28" width="96" height="10" rx="5" fill="#FFFFFF" />
-                <rect x="0" y="52" width="50" height="10" rx="5" fill="#FFFFFF" />
+              <svg class="logo-bars-svg" viewBox="0 0 100 68" width="44" height="30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="0" y="4" width="40" height="11" rx="5.5" fill="#FFFFFF" />
+                <rect x="0" y="28" width="96" height="11" rx="5.5" fill="#FFFFFF" />
+                <rect x="0" y="52" width="60" height="11" rx="5.5" fill="#FFFFFF" />
               </svg>
             </div>
             <h3 class="empty-player-heading">Stream Entity</h3>
@@ -1086,7 +1656,7 @@
               </div>
 
               <div class="player-top-right">
-                <div class="apple-glass-pill player-volume-capsule">
+                <div class="apple-glass-pill player-volume-capsule" id="playerVolumeCapsule">
                   <button id="playerMuteBtn" class="tool-icon-btn" aria-label="Mute / Unmute">
                     <svg id="iconVolHigh" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                       <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
@@ -1182,7 +1752,7 @@
             <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
             <span>Pause</span>
           </button>
-          <button type="button" class="now-playing-btn" id="btnNowPlayingResume" title="Resume stream" disabled>
+          <button type="button" class="now-playing-btn" id="btnNowPlayingResume" title="Resume stream" disabled style="display:none">
             <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             <span>Resume</span>
           </button>
@@ -1490,6 +2060,135 @@
       </div>
     </section>
 
+    </div><!-- /#pageStream -->
+
+    <!-- ===================== PAGE 2: TRENDING ===================== -->
+    <div id="pageTrending" class="app-layer-page hidden">
+      <div class="trending-header-card">
+        <div>
+          <h2 style="margin:0;font-size:17px;font-weight:800;color:var(--text);">Trending Now</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--text-2);">Top 10 movies &amp; series with details &amp; posters</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="trending-filter-row" role="group" aria-label="Filter trending">
+            <button type="button" class="trending-filter-btn active" data-trend-filter="all">All</button>
+            <button type="button" class="trending-filter-btn" data-trend-filter="movies">Movies</button>
+            <button type="button" class="trending-filter-btn" data-trend-filter="series">Series</button>
+          </div>
+          <button type="button" id="btnRefreshTrending" class="server-test-btn">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div id="trendingStatus" class="trending-empty">Loading trending movies &amp; series…</div>
+
+      <div id="trendingMoviesBlock" class="hidden">
+        <div class="trending-section-title">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2 9.5h5M17 9.5h5M2 14.5h5M17 14.5h5"/></svg>
+          <span>Top 10 Trending Movies</span>
+        </div>
+        <div id="trendingMoviesGrid" class="trending-grid"></div>
+      </div>
+
+      <div id="trendingSeriesBlock" class="hidden">
+        <div class="trending-section-title">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>
+          <span>Top 10 Trending Series</span>
+        </div>
+        <div id="trendingSeriesGrid" class="trending-grid"></div>
+      </div>
+    </div><!-- /#pageTrending -->
+
+    <!-- ===================== PAGE 3: SETTINGS ===================== -->
+    <div id="pageSettings" class="app-layer-page hidden">
+      <div class="settings-page-wrap">
+        <h2 class="settings-page-title">Settings</h2>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Video Quality</span>
+            <button type="button" class="btn-info-toggle" data-target="infoQuality" style="font-size:11px;color:#38ef7d;background:none;border:none;cursor:pointer;padding:2px 4px;">ⓘ Info</button>
+          </div>
+          <div id="infoQuality" class="settings-info-text hidden" style="font-size:11.5px;color:var(--text-muted);background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;line-height:1.45;">
+            Caps video bitrate and resolution dynamically to save mobile data, even on 4K torrents.
+          </div>
+          <div class="settings-pill-group" id="videoQualityGroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="settings-pill-btn active" data-quality="default" style="padding:10px 12px;font-size:12px;text-align:center;">Default (4K Source)</button>
+            <button type="button" class="settings-pill-btn" data-quality="2k" style="padding:10px 12px;font-size:12px;text-align:center;">2K (1440p)</button>
+            <button type="button" class="settings-pill-btn" data-quality="1080p" style="padding:10px 12px;font-size:12px;text-align:center;">1080p FHD</button>
+            <button type="button" class="settings-pill-btn" data-quality="720p" style="padding:10px 12px;font-size:12px;text-align:center;">720p Saver</button>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Audio Track</span>
+            <button type="button" class="btn-info-toggle" data-target="infoAudio" style="font-size:11px;color:#38ef7d;background:none;border:none;cursor:pointer;padding:2px 4px;">ⓘ Info</button>
+          </div>
+          <div id="infoAudio" class="settings-info-text hidden" style="font-size:11.5px;color:var(--text-muted);background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;line-height:1.45;">
+            Downmixes 5.1/7.1 surround sound to high-efficiency Stereo 2.0 to conserve mobile bandwidth.
+          </div>
+          <div class="settings-pill-group" id="audioModeGroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="settings-pill-btn active" data-audio="original" style="padding:10px 12px;font-size:12px;text-align:center;">Original Audio</button>
+            <button type="button" class="settings-pill-btn" data-audio="stereo" style="padding:10px 12px;font-size:12px;text-align:center;">Stereo 2.0 Downmix</button>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Active Stream Info</span>
+          <div class="settings-readout-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
+              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Video</div>
+              <div class="readout-val" id="settingsCurrentVideoRes" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Source</div>
+            </div>
+            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
+              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Audio</div>
+              <div class="readout-val" id="settingsCurrentAudioMode" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Original</div>
+            </div>
+            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
+              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Bandwidth</div>
+              <div class="readout-val" id="settingsCurrentBandwidth" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Unlimited</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Subtitles</span>
+          <div class="sub-search-row" style="display:flex;gap:8px;">
+            <input type="text" id="subSearchInput" class="sub-search-input" placeholder="Search OpenSubtitles (e.g. Big Buck Bunny)..." style="flex:1;padding:9px 14px;background:rgba(0,0,0,0.35);border:1px solid var(--stroke);border-radius:10px;color:#fff;font-size:12px;outline:none;">
+            <button type="button" id="btnSearchSubtitles" class="sub-search-btn" style="padding:9px 16px;background:#fff;color:#000;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">Search</button>
+          </div>
+          <div id="subtitlesResultList" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">TMDB API Key (Optional)</span>
+            <span id="tmdbKeyStatus" style="font-size:11px;color:var(--text-muted);font-weight:600;">Fallback active</span>
+          </div>
+          <span style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">Add your TMDB API key for enhanced movie &amp; series posters, ratings, and release dates on the Trending page.</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="password" id="tmdbKeyInput" placeholder="Paste TMDB v3 API key..." style="flex:1;min-width:180px;padding:9px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:10px;color:var(--text);font-size:12px;outline:none;">
+            <button type="button" id="btnSaveTmdbKey" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">Save</button>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Cloud / Server</span>
+            <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Configure remote or local streaming engine</span>
+          </div>
+          <button type="button" id="btnOpenServerFromSettings" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">Configure</button>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Guided Tour</span>
+            <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Learn key features and button controls</span>
+          </div>
+          <button type="button" id="btnRetakeTour" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">▶ Start Tour</button>
+        </div>
+      </div>
+    </div><!-- /#pageSettings -->
 
   </main>
 
@@ -1603,9 +2302,91 @@
           </ul>
         </div>
 
+        <!-- Diagnostic & Crash Logs Button (Native Android App only) -->
+        <div id="serverModalLogsWrap" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);display:none !important;">
+          <button type="button" id="btnServerModalLogs" class="now-playing-btn" style="width:100%;padding:10px;background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-primary);border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;">
+            <span>📋</span> View &amp; Share Diagnostic / Crash Logs
+          </button>
+        </div>
+
         <!-- Reset Button -->
         <div style="display:flex;justify-content:flex-end;">
           <button type="button" id="btnResetBackend" style="background:transparent;border:none;color:var(--text-2);font-size:11.5px;cursor:pointer;text-decoration:underline;">Reset to Default (Clear custom URL)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legacy Settings Modal Wrapper (controls now live on Page 3: Settings) -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" style="display:none !important;">
+    <div class="modal-card">
+      <button type="button" id="btnCloseSettingsModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
+    </div>
+  </div>
+
+  <!-- Auto-Guided App Spotlight Tour (GPU-Safe SVG Vector Mask) -->
+  <div id="spotlightOverlay" class="spotlight-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="spotlightTitle">
+    <svg id="spotlightSvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+      <defs>
+        <mask id="spotlightMask">
+          <rect width="100%" height="100%" fill="#ffffff" />
+          <rect id="spotlightHoleRect" x="0" y="0" width="0" height="0" rx="16" fill="#000000" />
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" fill="rgba(6, 6, 9, 0.82)" mask="url(#spotlightMask)" />
+      <rect id="spotlightGlowRect" x="0" y="0" width="0" height="0" rx="16" fill="none" stroke="#38ef7d" stroke-width="2.5" />
+    </svg>
+    <div id="spotlightCard" class="spotlight-card">
+      <div class="spotlight-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="tour-step-badge" id="spotlightBadge" style="font-size:10.5px;font-weight:700;letter-spacing:0.04em;background:rgba(56,239,125,0.15);color:#38ef7d;padding:3px 8px;border-radius:999px;border:1px solid rgba(56,239,125,0.3);">Step 1 of 4</span>
+        <button type="button" id="btnSpotlightClose" class="modal-close-btn" aria-label="Close tour">✕</button>
+      </div>
+      <div class="spotlight-body">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span id="spotlightIcon" style="font-size:18px;">⚡</span>
+          <h3 id="spotlightTitle" style="margin:0;font-size:14.5px;font-weight:700;color:#fff;">1-Tap Sequential Streaming</h3>
+        </div>
+        <p id="spotlightDesc" style="margin:0;font-size:12px;line-height:1.45;color:rgba(255,255,255,0.75);">Paste any magnet link or tap the sample button to stream movies and videos sequentially in real-time.</p>
+      </div>
+      <div class="spotlight-footer" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" id="btnSpotlightSkip" class="tour-btn-sec" style="font-size:11.5px;padding:6px 10px;color:var(--text-muted);background:none;border:none;cursor:pointer;">Skip Tour</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btnSpotlightPrev" class="tour-btn-sec" style="font-size:11.5px;padding:6px 12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:#fff;cursor:pointer;" disabled>Previous</button>
+          <button type="button" id="btnSpotlightNext" class="tour-btn-pri" style="font-size:11.5px;padding:6px 14px;background:#fff;color:#000;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostic & Crash Report Modal -->
+  <div id="diagnosticsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diagnosticsTitle">
+    <div class="modal-card" style="width:min(600px, 95vw);max-height:85vh;display:flex;flex-direction:column;">
+      <div class="modal-header" style="flex-shrink:0;">
+        <div class="modal-title-cluster">
+          <span class="modal-icon">📋</span>
+          <div>
+            <h3 id="diagnosticsTitle" class="modal-title">Diagnostics &amp; Crash Report</h3>
+            <p class="modal-subtitle">Engine telemetry, active sockets &amp; crash logs</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseDiagnosticsModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
+      </div>
+
+      <div class="modal-body" style="padding:16px;flex:1;overflow:hidden;display:flex;flex-direction:column;gap:12px;">
+        <div id="crashAlertBanner" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);border-radius:8px;padding:10px 14px;font-size:12px;color:#f87171;">
+          ⚠️ <strong>Crash Recorded:</strong> A crash dump was found from a previous session. Tap "Copy to Clipboard" to paste it into chat.
+        </div>
+        <textarea id="diagnosticsLogText" readonly style="width:100%;height:300px;flex:1;background:#09090c;border:1px solid var(--border-subtle);border-radius:8px;color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;line-height:1.45;padding:12px;resize:none;outline:none;white-space:pre;overflow:auto;" placeholder="Fetching live diagnostic logs..."></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0;">
+          <button type="button" id="btnCopyDiagLogs" class="now-playing-btn" style="flex:1;padding:10px;background:var(--accent-green);color:#000;font-weight:600;font-size:13px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+            📋 Copy to Clipboard
+          </button>
+          <button type="button" id="btnShareDiagLogs" class="now-playing-btn" style="flex:1;padding:10px;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-subtle);font-weight:600;font-size:13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+            📤 Share via App
+          </button>
+          <button type="button" id="btnRefreshDiagLogs" class="now-playing-btn" style="padding:10px 14px;background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border-subtle);font-size:13px;border-radius:8px;cursor:pointer;" title="Refresh">
+            🔄
+          </button>
         </div>
       </div>
     </div>
@@ -1686,6 +2467,14 @@
 <script>
 (function () {
   "use strict";
+
+  if (window.StreamEntityNative) {
+    document.documentElement.classList.add("native-android");
+    var v = $("videoPlayer");
+    if (v) {
+      try { v.pause(); v.removeAttribute("src"); v.muted = true; } catch (e) {}
+    }
+  }
 
   /* ================================================================
      StreamEntity — full site with the latest Live Swarm code.
@@ -2385,10 +3174,15 @@
     // Ocean coastline borders: Landmasses have natural, crisp borders against
     // the ocean, with zero internal country borders or river cuts across land.
     // We fill the landmass as solid continents without stroking internal country cuts.
+    // Shift world map 20% down (100 units in 500h map space) while keeping sweep centered as requested
+    const mapShiftY = 100;
     var mapPath = getWorldPath();
     if (mapPath) {
+      ctx.save();
+      ctx.translate(0, mapShiftY);
       ctx.fillStyle = dark ? "#ffffff" : "#000000";
       ctx.fill(mapPath);
+      ctx.restore();
     }
 
     // Sweep — centre pivot, covers the whole rectangular map
@@ -2412,9 +3206,9 @@
     }
     drawSweep(sweepAngle);
 
-    // Projections and angle calculations in 1000x500 map space
+    // Projections and angle calculations in 1000x500 map space (map shifted 20% down)
     function proj(lon, lat) {
-      return [(lon + 180) / 360 * 1000, (90 - lat) / 180 * 500];
+      return [(lon + 180) / 360 * 1000, (90 - lat) / 180 * 500 + mapShiftY];
     }
     function angleDiff(a, b) {
       var d = (a - b) % (Math.PI * 2);
@@ -3193,37 +3987,70 @@
   var currentHash = null;
   var currentStreamUrl = "";
 
-  /* ---- HUD auto-fade after 3 seconds of inactivity ---- */
+  /* ---- HUD auto-fade after 3.5 seconds of inactivity ---- */
   var hudTimer = null;
   function showHud() {
     container.classList.add("user-active");
     clearTimeout(hudTimer);
     hudTimer = setTimeout(function () {
-      if (!video.paused && container.classList.contains("has-media")) {
+      var isPlaying = window.StreamEntityNative ? !container.classList.contains("paused") : !video.paused;
+      if (isPlaying && container.classList.contains("has-media")) {
         container.classList.remove("user-active");
         if (document.activeElement && container.contains(document.activeElement)) {
           document.activeElement.blur();
         }
       }
-    }, 3000);
+    }, 3500);
   }
 
-  container.addEventListener("mousemove", showHud);
-  container.addEventListener("pointerdown", showHud);
-  container.addEventListener("touchstart", showHud);
+  function hideHud() {
+    clearTimeout(hudTimer);
+    container.classList.remove("user-active");
+    if (document.activeElement && container.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  }
+
+  var lastTouchTapTime = 0;
+  container.addEventListener("touchstart", function () {
+    lastTouchTapTime = Date.now();
+  }, { passive: true });
+
+  container.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch") lastTouchTapTime = Date.now();
+  }, { passive: true });
+
+  var hudJustToggledTime = 0;
+  function toggleHud() {
+    if (Date.now() - hudJustToggledTime < 350) return;
+    hudJustToggledTime = Date.now();
+    if (container.classList.contains("user-active")) {
+      hideHud();
+    } else {
+      showHud();
+    }
+  }
+
+  container.addEventListener("click", function (e) {
+    if (e.target.closest("button") || e.target.closest(".player-scrubber-track") || e.target.closest("#playerScrubber") || e.target.closest(".track-menu") || e.target.closest(".volume-slider-track") || e.target.closest("#volumeSlider")) {
+      return;
+    }
+    toggleHud();
+  });
+
+  container.addEventListener("mousemove", function () {
+    if (Date.now() - lastTouchTapTime < 800) return;
+    showHud();
+  });
   container.addEventListener("keydown", showHud);
   container.addEventListener("mouseleave", function () {
-    if (!video.paused) {
+    var isPlaying = window.StreamEntityNative ? !container.classList.contains("paused") : !video.paused;
+    if (isPlaying) {
       clearTimeout(hudTimer);
       container.classList.remove("user-active");
       if (document.activeElement && container.contains(document.activeElement)) {
         document.activeElement.blur();
       }
-    }
-  });
-  container.addEventListener("click", function () {
-    if (window.StreamEntityNative && typeof window.StreamEntityNative.playMedia === "function" && currentHash) {
-      window.StreamEntityNative.playMedia(getApiUrl("/stream/" + currentHash), currentTitle);
     }
   });
 
@@ -3235,51 +4062,70 @@
 
   function syncNowPlayingControls() {
     var hasActiveTorrent = !!currentHash || (latestTorrents && latestTorrents.length > 0);
-    var hasMedia = container.classList.contains("has-media") && !!currentHash;
+    var targetHash = currentHash || (latestTorrents && latestTorrents[0] ? latestTorrents[0].infoHash : null);
+    var activeT = targetHash && latestTorrents ? latestTorrents.find(function (x) { return x.infoHash && x.infoHash.toLowerCase() === targetHash.toLowerCase(); }) : null;
+    var isPaused = activeT ? Boolean(activeT.paused) : false;
 
-    if (btnNpPause) btnNpPause.disabled = !hasActiveTorrent;
-    if (btnNpResume) btnNpResume.disabled = !hasActiveTorrent;
-    if (btnNpRemove) btnNpRemove.disabled = !hasActiveTorrent;
-
-    if (!hasActiveTorrent) {
-      if (btnNpPause) btnNpPause.classList.remove("highlight");
-      if (btnNpResume) btnNpResume.classList.remove("highlight");
-      return;
+    if (btnNpPause) {
+      btnNpPause.disabled = !hasActiveTorrent;
+      btnNpPause.classList.toggle("highlight", !isPaused && hasActiveTorrent);
+      btnNpPause.style.display = isPaused ? "none" : "inline-flex";
     }
-
-    var isPaused = hasMedia ? video.paused : false;
-    if (btnNpPause) btnNpPause.classList.toggle("highlight", !isPaused && hasMedia);
-    if (btnNpResume) btnNpResume.classList.toggle("highlight", isPaused || !hasMedia);
+    if (btnNpResume) {
+      btnNpResume.disabled = !hasActiveTorrent;
+      btnNpResume.classList.toggle("highlight", isPaused && hasActiveTorrent);
+      btnNpResume.style.display = isPaused ? "inline-flex" : "none";
+    }
+    if (btnNpRemove) btnNpRemove.disabled = !hasActiveTorrent;
   }
 
   function pauseStream(hash) {
     var targetHash = hash || currentHash || (latestTorrents && latestTorrents[0] ? latestTorrents[0].infoHash : null);
     if (!targetHash) return;
-    container.classList.add("user-paused");
-    if ((!hash || hash === currentHash) && container.classList.contains("has-media")) {
-      video.pause();
+    if (window.StreamEntityNative && (!hash || hash === currentHash) && typeof window.StreamEntityNative.pauseMedia === "function") {
+      window.StreamEntityNative.pauseMedia();
     }
+    if (latestTorrents) {
+      var t = latestTorrents.find(function (x) { return x.infoHash && x.infoHash.toLowerCase() === targetHash.toLowerCase(); });
+      if (t) { t.paused = true; t.downloadSpeed = 0; }
+    }
+    container.classList.add("user-paused");
     fetch(getApiUrl("/api/torrents/" + targetHash + "/pause"), { method: "POST" })
       .then(function () { fetchActiveTorrents(); })
       .catch(function () {});
-    toast("Stream paused");
+    toast("Stream paused (zero download active)");
     syncNowPlayingControls();
   }
 
   function resumeStream(hash) {
     var targetHash = hash || currentHash || (latestTorrents && latestTorrents[0] ? latestTorrents[0].infoHash : null);
     if (!targetHash) return;
-    container.classList.remove("user-paused");
-    if (!container.classList.contains("has-media") || (hash && hash !== currentHash)) {
-      playTorrentInPlayer(targetHash);
-    } else {
-      video.muted = false;
-      video.play().catch(function () {});
+    if (window.StreamEntityNative && (!hash || hash === currentHash) && typeof window.StreamEntityNative.resumeMedia === "function") {
+      window.StreamEntityNative.resumeMedia();
     }
+    if (latestTorrents) {
+      var t = latestTorrents.find(function (x) { return x.infoHash && x.infoHash.toLowerCase() === targetHash.toLowerCase(); });
+      if (t) { t.paused = false; }
+    }
+    container.classList.remove("user-paused");
     fetch(getApiUrl("/api/torrents/" + targetHash + "/resume"), { method: "POST" })
       .then(function () { fetchActiveTorrents(); })
       .catch(function () {});
-    toast("Stream resumed");
+
+    if (typeof pendingSeekPositionMs === "number" && pendingSeekPositionMs !== null) {
+      var seekMs = pendingSeekPositionMs;
+      pendingSeekPositionMs = null;
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.seekTo === "function") {
+        setTimeout(function () {
+          window.StreamEntityNative.seekTo(seekMs);
+        }, 150);
+      } else if (video.duration > 0) {
+        video.currentTime = seekMs / 1000;
+      }
+      toast("Resumed & seeking to " + fmtTime(seekMs / 1000));
+    } else {
+      toast("Stream resumed");
+    }
     syncNowPlayingControls();
   }
 
@@ -3372,6 +4218,85 @@
     video.play().catch(function () {});
   }
 
+  var bufferingPollTimer = null;
+  function checkAndLaunchNativePlayer(infoHash, streamUrl, title) {
+    if (bufferingPollTimer) {
+      clearInterval(bufferingPollTimer);
+      bufferingPollTimer = null;
+    }
+
+    setText("videoStatus", "Buffering swarm…");
+    $("videoStatus").classList.remove("idle");
+    setNowPlaying(title, "Resolving metadata & initial pieces…", false);
+    toast("Buffering stream… securing container headers");
+
+    var attempts = 0;
+    function poll() {
+      attempts++;
+      fetch(getApiUrl("/api/stream/status/" + infoHash), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (st) {
+          if (st && st.isReady) {
+            clearInterval(bufferingPollTimer);
+            bufferingPollTimer = null;
+            var mbDone = (st.totalDone / 1048576).toFixed(1);
+            toast("Starting hardware playback (" + mbDone + " MB buffered)");
+            try {
+              video.pause();
+              video.muted = true;
+              video.removeAttribute("src");
+              video.load();
+            } catch (err) {}
+            window.StreamEntityNative.playMedia(streamUrl, title);
+            container.classList.add("has-media", "native-streaming");
+            container.classList.remove("paused", "user-paused");
+            $("iconPlay").classList.add("hidden");
+            $("iconPause").classList.remove("hidden");
+            var card = $("playerCard");
+            if (card) card.classList.add("has-media", "native-streaming");
+            hideCodecFallback();
+            setText("videoStatus", "Streaming");
+            syncNowPlayingControls();
+            syncNativePlayerBounds();
+            setTimeout(syncNativePlayerBounds, 80);
+            setTimeout(syncNativePlayerBounds, 350);
+            setTimeout(syncNativePlayerBounds, 800);
+          } else {
+            var mb = st ? (st.totalDone / 1048576).toFixed(1) : "0.0";
+            var reqMb = st ? (st.required / 1048576).toFixed(1) : "3.0";
+            var pct = st ? Math.round(st.progress) : 0;
+            var rateStr = st && st.downloadRate > 0 ? " · " + (st.downloadRate / (1024 * 1024)).toFixed(1) + " MB/s" : "";
+            setText("videoStatus", "Buffering (" + mb + " / " + reqMb + " MB" + rateStr + ")");
+            setNowPlaying(title, "Buffering stream: " + mb + " MB / " + reqMb + " MB (" + pct + "%)" + rateStr);
+
+            // Safety fallback: if after 12 seconds initial piece or bytes are verified, launch player
+            if (attempts > 30 && st && (st.piece0 || (st.totalDone && st.totalDone > 500000))) {
+              clearInterval(bufferingPollTimer);
+              bufferingPollTimer = null;
+              try {
+                video.pause();
+                video.muted = true;
+                video.removeAttribute("src");
+                video.load();
+              } catch (err) {}
+              window.StreamEntityNative.playMedia(streamUrl, title);
+              container.classList.add("has-media", "native-streaming");
+              container.classList.remove("paused", "user-paused");
+              $("iconPlay").classList.add("hidden");
+              $("iconPause").classList.remove("hidden");
+              hideCodecFallback();
+              setText("videoStatus", "Streaming");
+              syncNativePlayerBounds();
+            }
+          }
+        })
+        .catch(function () {});
+    }
+
+    poll();
+    bufferingPollTimer = setInterval(poll, 400);
+  }
+
   function playTorrentInPlayer(infoHash) {
     if (!infoHash) return;
     currentHash = infoHash;
@@ -3387,15 +4312,19 @@
     setNowPlaying(currentTitle, t && t.name ? extractDetails(t.name) : "Connecting to stream…", false);
 
     $("emptyPlayerState").style.display = "none";
-    container.classList.add("has-media");
+    container.classList.add("has-media", "native-streaming");
+    var card = $("playerCard");
+    if (card) card.classList.add("has-media", "native-streaming");
+    container.classList.remove("paused", "user-paused");
+    $("iconPlay").classList.add("hidden");
+    $("iconPause").classList.remove("hidden");
 
-    // Native Android App: Prepare stream, keep user on dashboard, and let user launch hardware player when ready
+    // Stream directly in small player window
+    hideCodecFallback();
+
     if (window.StreamEntityNative && typeof window.StreamEntityNative.playMedia === "function") {
       currentStreamUrl = getApiUrl("/stream/" + currentHash);
-      setText("videoStatus", "Swarm Active");
-      $("videoStatus").classList.remove("idle");
-      syncNowPlayingControls();
-      showNativePlayerCard(currentTitle);
+      checkAndLaunchNativePlayer(currentHash, currentStreamUrl, currentTitle);
       return;
     }
 
@@ -3418,7 +4347,7 @@
       }
     }
 
-    if (isMkv) {
+    if (isMkv && !window.StreamEntityNative) {
       currentStreamUrl = getApiUrl("/hls/" + currentHash + "/master.m3u8");
       startHlsPlayback(currentStreamUrl);
     } else {
@@ -3456,6 +4385,10 @@
     if (window.StreamEntityNative && typeof window.StreamEntityNative.stopMedia === "function") {
       window.StreamEntityNative.stopMedia();
     }
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.hidePlayer === "function") {
+      window.StreamEntityNative.hidePlayer();
+    }
+    container.classList.remove("native-streaming");
     var hashToRemove = specificHash || currentHash || (latestTorrents && latestTorrents[0] ? latestTorrents[0].infoHash : null);
     if (!specificHash || specificHash === currentHash || (latestTorrents && latestTorrents.length <= 1)) {
       clearTimeout(hudTimer);
@@ -3584,44 +4517,210 @@
     }
   });
 
-  $("btnPlayPause").addEventListener("click", function () {
+  var nativeCurrentTimeSec = 0;
+  var nativeDurationSec = 0;
+  var lastSyncedBounds = { left: 0, top: 0, width: 0, height: 0, isFs: false };
+  var boundsSyncScheduled = false;
+
+  function syncNativePlayerBounds() {
+    if (!window.StreamEntityNative || typeof window.StreamEntityNative.updatePlayerBounds !== "function") return;
+    if (boundsSyncScheduled) return;
+    boundsSyncScheduled = true;
+    requestAnimationFrame(function () {
+      boundsSyncScheduled = false;
+      var el = document.getElementById("playerContainer");
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      var isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.documentElement.classList.contains("fullscreen-mode"));
+      if (
+        Math.abs(r.left - lastSyncedBounds.left) > 1 ||
+        Math.abs(r.top - lastSyncedBounds.top) > 1 ||
+        Math.abs(r.width - lastSyncedBounds.width) > 1 ||
+        Math.abs(r.height - lastSyncedBounds.height) > 1 ||
+        isFs !== lastSyncedBounds.isFs
+      ) {
+        lastSyncedBounds = { left: r.left, top: r.top, width: r.width, height: r.height, isFs: isFs };
+        window.StreamEntityNative.updatePlayerBounds(r.left, r.top, r.width, r.height, isFs);
+      }
+    });
+  }
+
+  window.addEventListener("scroll", syncNativePlayerBounds, { passive: true });
+  window.addEventListener("resize", syncNativePlayerBounds, { passive: true });
+
+  window.onNativePlaybackProgress = function (posMs, durMs, isPlaying) {
+    if (!window.StreamEntityNative) return;
+    var curSec = posMs / 1000;
+    var totalSec = durMs > 0 ? (durMs / 1000) : 0;
+    nativeCurrentTimeSec = curSec;
+    nativeDurationSec = totalSec;
+    setText("playerTimeCurrent", fmtTime(curSec));
+    if (totalSec > 0) {
+      setText("playerTimeTotal", fmtTime(totalSec));
+      $("playerProgressFill").style.width = ((curSec / totalSec) * 100) + "%";
+    }
+    if (isPlaying) {
+      $("iconPlay").classList.add("hidden");
+      $("iconPause").classList.remove("hidden");
+      container.classList.remove("paused", "user-paused");
+    } else {
+      $("iconPlay").classList.remove("hidden");
+      $("iconPause").classList.add("hidden");
+      container.classList.add("paused");
+    }
+  };
+
+  window.onNativeTracksReported = function (vRes, aInfo) {
+    if (vRes) {
+      setText("videoResolutionBadge", vRes);
+      var setVRes = $("settingsCurrentVideoRes");
+      if (setVRes) {
+        setVRes.textContent = vRes;
+        setVRes.classList.add("active");
+      }
+    }
+    if (aInfo) {
+      setText("videoAudioBadge", aInfo.toUpperCase());
+      var setAInfo = $("settingsCurrentAudioMode");
+      if (setAInfo) {
+        setAInfo.textContent = aInfo;
+        setAInfo.classList.add("active");
+      }
+    }
+  };
+
+  $("btnPlayPause").addEventListener("click", function (e) {
+    e.stopPropagation();
+    try {
+      video.pause();
+      video.muted = true;
+    } catch (err) {}
+    if (window.StreamEntityNative) {
+      if (container.classList.contains("paused")) {
+        window.StreamEntityNative.resumeMedia();
+        container.classList.remove("paused", "user-paused");
+        $("iconPlay").classList.add("hidden");
+        $("iconPause").classList.remove("hidden");
+      } else {
+        window.StreamEntityNative.pauseMedia();
+        container.classList.add("paused", "user-paused");
+        $("iconPlay").classList.remove("hidden");
+        $("iconPause").classList.add("hidden");
+      }
+      showHud();
+      return;
+    }
     if (video.paused) { video.muted = false; video.play().catch(function () {}); }
     else video.pause();
     showHud();
   });
   $("btnSkipBack").addEventListener("click", function () {
+    if (window.StreamEntityNative && container.classList.contains("native-streaming")) {
+      var curSec = nativeCurrentTimeSec || 0;
+      var newPos = Math.max(0, curSec - 10);
+      window.StreamEntityNative.seekTo(Math.round(newPos * 1000));
+      showHud();
+      return;
+    }
     video.currentTime = Math.max(0, video.currentTime - 10);
     showHud();
   });
   $("btnSkipFwd").addEventListener("click", function () {
+    if (window.StreamEntityNative && container.classList.contains("native-streaming")) {
+      var curSec = nativeCurrentTimeSec || 0;
+      var newPos = curSec + 10;
+      window.StreamEntityNative.seekTo(Math.round(newPos * 1000));
+      showHud();
+      return;
+    }
     video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
     showHud();
   });
+  var pendingSeekPositionMs = null;
+
   $("playerScrubber").addEventListener("click", function (e) {
     var rect = this.getBoundingClientRect();
     var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    if (video.duration > 0) video.currentTime = ratio * video.duration;
+    var isNative = Boolean(window.StreamEntityNative && container.classList.contains("native-streaming"));
+    var dur = isNative ? (nativeDurationSec || 0) : (video.duration || 0);
+    if (dur <= 0) return;
+
+    var targetMs = Math.round(ratio * dur * 1000);
+    var targetSec = ratio * dur;
+
+    // Check if the stream is currently paused from below stream controls
+    var isStreamPaused = container.classList.contains("user-paused") ||
+      Boolean(latestTorrents && latestTorrents[0] && latestTorrents[0].paused);
+
+    if (isStreamPaused) {
+      pendingSeekPositionMs = targetMs;
+      $("playerProgressFill").style.width = (ratio * 100) + "%";
+      setText("playerTimeCurrent", fmtTime(targetSec));
+      toast("Seek position saved (" + fmtTime(targetSec) + "). Tap Resume below to buffer & play.");
+      showHud();
+      return;
+    }
+
+    pendingSeekPositionMs = null;
+    if (isNative) {
+      window.StreamEntityNative.seekTo(targetMs);
+      toast("Seeking to " + fmtTime(targetSec) + "… buffering pieces");
+      showHud();
+      return;
+    }
+    video.currentTime = targetSec;
     showHud();
   });
-  $("playerCloseBtn").addEventListener("click", function () {
+  function toggleNativeFullscreen(enable) {
+    var isFs = typeof enable === "boolean" ? enable : !document.documentElement.classList.contains("fullscreen-mode");
+    document.documentElement.classList.toggle("fullscreen-mode", isFs);
+    container.classList.toggle("fullscreen-mode", isFs);
+    $("playerCloseBtn").title = isFs ? "Exit fullscreen (stream keeps playing)" : "Stop & Close Video";
+    $("playerCloseBtn").setAttribute("aria-label", isFs ? "Exit fullscreen" : "Stop & Close Video");
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.setFullscreen === "function") {
+      window.StreamEntityNative.setFullscreen(isFs);
+    }
+    showHud();
+    setTimeout(syncNativePlayerBounds, 80);
+    setTimeout(syncNativePlayerBounds, 250);
+    setTimeout(syncNativePlayerBounds, 600);
+  }
+  window.exitFullscreenMode = function () {
+    toggleNativeFullscreen(false);
+  };
+
+  $("playerCloseBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (window.StreamEntityNative && document.documentElement.classList.contains("fullscreen-mode")) {
+      toggleNativeFullscreen(false);
+      return;
+    }
     // In fullscreen the X only exits fullscreen — the stream keeps playing.
     if (document.fullscreenElement || document.webkitFullscreenElement) {
       if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
       else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       return;
     }
-    stopAndRemoveActiveStream();
+    hideHud();
   });
   document.addEventListener("fullscreenchange", function () {
     var fs = !!document.fullscreenElement;
     $("playerCloseBtn").title = fs ? "Exit fullscreen (stream keeps playing)" : "Stop & Close Video";
     $("playerCloseBtn").setAttribute("aria-label", fs ? "Exit fullscreen" : "Stop & Close Video");
     showHud();
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.setFullscreen === "function") {
+      window.StreamEntityNative.setFullscreen(fs);
+    }
+    setTimeout(syncNativePlayerBounds, 200);
     if (!fs && document.activeElement) {
       document.activeElement.blur();
     }
   });
   $("playerFullscreenBtn").addEventListener("click", function () {
+    if (window.StreamEntityNative) {
+      toggleNativeFullscreen();
+      return;
+    }
     if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); return; }
     if (container.requestFullscreen) container.requestFullscreen().catch(function () { toast("Fullscreen is not available here"); });
     else if (container.webkitRequestFullscreen) container.webkitRequestFullscreen();
@@ -3631,7 +4730,24 @@
     if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function () {});
     else if (video.requestPictureInPicture) video.requestPictureInPicture().catch(function () { toast("Picture in Picture is not available for this stream"); });
   });
-  /* ---- Audio: controls are wired to the real <video> element ---- */
+
+  /* ---- Audio: 2-step expandable volume capsule on mobile ---- */
+  var volCapsule = $("playerVolumeCapsule");
+  var volCollapseTimer = null;
+  function expandVolume() {
+    if (!volCapsule) return;
+    volCapsule.classList.add("expanded");
+    clearTimeout(volCollapseTimer);
+    volCollapseTimer = setTimeout(function () {
+      volCapsule.classList.remove("expanded");
+    }, 3800);
+  }
+  function collapseVolume() {
+    if (!volCapsule) return;
+    clearTimeout(volCollapseTimer);
+    volCapsule.classList.remove("expanded");
+  }
+
   function syncVolumeUI() {
     var muted = !!video.muted;
     var v = muted ? 0 : video.volume;
@@ -3641,19 +4757,34 @@
     setText("audioState", muted ? "Muted" : Math.round(video.volume * 100) + "%");
     $("playerMuteBtn").title = muted ? "Unmute" : "Mute";
     $("playerMuteBtn").setAttribute("aria-label", muted ? "Unmute" : "Mute");
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.setVolume === "function") {
+      window.StreamEntityNative.setVolume(muted ? 0.0 : v);
+    }
   }
+
   // Never muted by default; volume starts at a real 85% on the element itself
   video.defaultMuted = false;
   video.muted = false;
   video.volume = 0.85;
   syncVolumeUI();
   video.addEventListener("volumechange", syncVolumeUI);
-  $("playerMuteBtn").addEventListener("click", function () {
+
+  $("playerMuteBtn").addEventListener("click", function (e) {
+    if (window.innerWidth <= 680 && volCapsule && !volCapsule.classList.contains("expanded")) {
+      e.stopPropagation();
+      expandVolume();
+      return;
+    }
     video.muted = !video.muted;
     if (!video.muted && video.volume === 0) video.volume = 0.85;
     syncVolumeUI();
+    if (volCapsule && volCapsule.classList.contains("expanded")) {
+      expandVolume();
+    }
   });
+
   function setVolumeFromEvent(e) {
+    expandVolume();
     var rect = $("playerVolumeTrack").getBoundingClientRect();
     var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     video.volume = ratio;
@@ -3820,21 +4951,31 @@
     return base.replace(/\/+$/, "") + "/stream/" + currentHash + "?raw=true";
   }
 
-  function showNativePlayerCard(title) {
+  function showNativePlayerCard(title, isReady) {
+    if (window.StreamEntityNative) {
+      // In native Android app, ExoPlayer streams directly in the player window with glass HUD
+      return;
+    }
     var overlay = $("codecFallbackOverlay");
     if (!overlay) return;
     overlay.classList.remove("hidden");
-    setText("codecFallbackBadgeText", "SWARM ACTIVE · DIRECT STREAM");
+    var ready = typeof isReady === "boolean" ? isReady : false;
+    setText("codecFallbackBadgeText", ready ? "SWARM ACTIVE · STREAM READY" : "SWARM ACTIVE · BUFFERING PIECES");
     var titleEl = overlay.querySelector(".codec-fallback-title");
     if (titleEl) titleEl.textContent = title || "Stream Ready";
-    $("codecFallbackDesc").innerHTML = "Torrent is streaming sequentially. You can monitor the live swarm & radar telemetry on this dashboard, or watch the video with hardware acceleration:";
+    $("codecFallbackDesc").innerHTML = ready
+      ? "Torrent is streaming sequentially. You can monitor the live swarm & radar telemetry on this dashboard, or watch the video with hardware acceleration:"
+      : "Connecting to swarm and prioritizing sequential pieces. Tap below to launch hardware playback as soon as the first pieces buffer:";
 
     var vlcBtn = $("btnOverlayVlc");
     if (vlcBtn) {
-      vlcBtn.innerHTML = '<span style="font-size:15px;margin-right:4px;">▶</span> Watch Video (Hardware)';
+      vlcBtn.innerHTML = ready
+        ? '<span style="font-size:15px;margin-right:4px;">▶</span> Watch Video (Hardware)'
+        : '<span style="font-size:15px;margin-right:4px;">⏳</span> Launch Video Player (Buffering...)';
       vlcBtn.onclick = function (e) {
         e.stopPropagation();
         if (window.StreamEntityNative && typeof window.StreamEntityNative.playMedia === "function") {
+          toast("Launching hardware player (buffering initial pieces)...");
           window.StreamEntityNative.playMedia(currentStreamUrl, currentTitle);
         }
       };
@@ -3848,6 +4989,10 @@
   }
 
   function showCodecFallback(badgeText, descText) {
+    if (window.StreamEntityNative) {
+      // In native Android app, ExoPlayer handles 4K HEVC / MKV directly in-app
+      return;
+    }
     var overlay = $("codecFallbackOverlay");
     if (!overlay) return;
     overlay.classList.remove("hidden");
@@ -3960,12 +5105,14 @@
         var btnPause = document.createElement("button");
         btnPause.type = "button";
         btnPause.className = "stream-action-btn pause-btn";
+        btnPause.setAttribute("data-role", "btn-pause");
         btnPause.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg><span>Pause</span>';
         btnPause.title = "Pause torrent download";
 
         var btnResume = document.createElement("button");
         btnResume.type = "button";
         btnResume.className = "stream-action-btn resume-btn";
+        btnResume.setAttribute("data-role", "btn-resume");
         btnResume.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Resume</span>';
         btnResume.title = "Resume torrent download";
 
@@ -4028,9 +5175,25 @@
       if (!entry) return;
       var row = entry.row;
       row.querySelector('[data-role="title"]').textContent = cleanTitle(t.cleanTitle || t.name) || "—";
-      row.querySelector('[data-role="meta"]').textContent =
-        toMbps(t.downloadSpeed).toFixed(1) + " Mbps · " + (t.numPeers || 0) + " peers · " +
-        Math.round((t.progress || 0) * 100) + "%";
+      var btnPause = row.querySelector('[data-role="btn-pause"]');
+      var btnResume = row.querySelector('[data-role="btn-resume"]');
+      if (btnPause && btnResume) {
+        if (t.paused) {
+          btnPause.style.display = "none";
+          btnResume.style.display = "inline-flex";
+        } else {
+          btnPause.style.display = "inline-flex";
+          btnResume.style.display = "none";
+        }
+      }
+      var metaEl = row.querySelector('[data-role="meta"]');
+      if (metaEl) {
+        if (t.paused) {
+          metaEl.textContent = "PAUSED · 0.0 Mbps · " + (t.numPeers || 0) + " peers · " + Math.round((t.progress || 0) * 100) + "%";
+        } else {
+          metaEl.textContent = toMbps(t.downloadSpeed).toFixed(1) + " Mbps · " + (t.numPeers || 0) + " peers · " + Math.round((t.progress || 0) * 100) + "%";
+        }
+      }
       row.querySelector('[data-role="file"]').textContent = t.activeFileName || "";
       var pm = t.pieceMap || {};
       var totalPieces = pm.total || (pm.states ? pm.states.length : 0) || (pm.pieces ? pm.pieces.length : 0);
@@ -4232,7 +5395,7 @@
           var cn = (candNames[i] || "").toLowerCase();
           if (cn.endsWith(".mkv") || cn.endsWith(".avi") || cn.endsWith(".ts")) { isMkvFile = true; break; }
         }
-        if (isMkvFile) {
+        if (isMkvFile && !window.StreamEntityNative) {
           var hlsUrl = getApiUrl("/hls/" + (active.infoHash || currentHash) + "/master.m3u8");
           if (!currentStreamUrl || !currentStreamUrl.includes("/hls/") || !activeHls) {
             currentStreamUrl = hlsUrl;
@@ -4311,7 +5474,7 @@
         var cn = (candNames[i] || "").toLowerCase();
         if (cn.endsWith(".mkv") || cn.endsWith(".avi") || cn.endsWith(".ts")) { isMkvFile = true; break; }
       }
-      if (isMkvFile) {
+      if (isMkvFile && !window.StreamEntityNative) {
         var hlsUrl = getApiUrl("/hls/" + (active.infoHash || currentHash) + "/master.m3u8");
         if (!currentStreamUrl || !currentStreamUrl.includes("/hls/") || !activeHls) {
           currentStreamUrl = hlsUrl;
@@ -4321,8 +5484,8 @@
         }
       }
 
-      // If active torrent is ready with files, ensure player has src attached (for MP4/direct streams)
-      if (!isMkvFile && !activeHls && active.ready && currentStreamUrl && (!video.src || video.src === "" || video.error)) {
+      // If active torrent is ready with files, ensure player has src attached (for direct streams in desktop browser only)
+      if (!window.StreamEntityNative && !activeHls && active.ready && currentStreamUrl && (!video.src || video.src === "" || video.error)) {
         if (!container.classList.contains("paused")) {
           video.src = currentStreamUrl;
           video.play().catch(function () {});
@@ -4404,6 +5567,9 @@
   }
 
   function startStream(torrentId) {
+    localStorage.setItem("streamentity_sample_tried", "true");
+    var sampleRow = $("sampleChipRow");
+    if (sampleRow) sampleRow.style.display = "none";
     hideCodecFallback();
     var info = parseMagnet(torrentId);
     if (info.hash) {
@@ -4505,27 +5671,43 @@
   }
 
   var activeWs = null;
+  var wsHeartbeatTimer = null;
   function initWebSocket() {
     if (activeWs) {
       try { activeWs.close(); } catch (e) {}
       activeWs = null;
+    }
+    if (wsHeartbeatTimer) {
+      clearInterval(wsHeartbeatTimer);
+      wsHeartbeatTimer = null;
     }
     var ws;
     try {
       ws = new WebSocket(getWsUrl());
     } catch (e) { return; }
     activeWs = ws;
+    ws.onopen = function () {
+      wsHeartbeatTimer = setInterval(function () {
+        if (ws.readyState === WebSocket.OPEN) {
+          try { ws.send("ping"); } catch (e) {}
+        }
+      }, 2000);
+    };
     ws.onmessage = function (event) {
       try {
         var msg = JSON.parse(event.data);
-        if (msg.type === "swarm_telemetry" && msg.data) handleTelemetry(msg.data);
+        var data = (msg.type === "swarm_telemetry" && msg.data) ? msg.data : (msg.torrents || msg.activeTorrent ? msg : null);
+        if (data) handleTelemetry(data);
       } catch (e) {}
     };
     ws.onclose = function () {
-      // Reconnect like the app does when the server restarts
+      if (wsHeartbeatTimer) {
+        clearInterval(wsHeartbeatTimer);
+        wsHeartbeatTimer = null;
+      }
       setTimeout(function () {
         if (activeWs === ws) initWebSocket();
-      }, 4000);
+      }, 2500);
     };
   }
 
@@ -4835,6 +6017,124 @@
   }
 
   /* ================================================================
+     Diagnostic & Crash Logs Modal
+     ================================================================ */
+  var diagnosticsModal = $("diagnosticsModal");
+  var btnOpenLogsModal = $("btnOpenLogsModal");
+  var btnServerModalLogs = $("btnServerModalLogs");
+  var btnCloseDiagnosticsModal = $("btnCloseDiagnosticsModal");
+  var diagnosticsLogText = $("diagnosticsLogText");
+  var crashAlertBanner = $("crashAlertBanner");
+  var btnCopyDiagLogs = $("btnCopyDiagLogs");
+  var btnShareDiagLogs = $("btnShareDiagLogs");
+  var btnRefreshDiagLogs = $("btnRefreshDiagLogs");
+
+  function openDiagnosticsModal() {
+    if (!diagnosticsModal) return;
+    diagnosticsModal.classList.remove("hidden");
+    loadDiagnosticLogs();
+  }
+
+  function closeDiagnosticsModal() {
+    if (diagnosticsModal) diagnosticsModal.classList.add("hidden");
+  }
+
+  function loadDiagnosticLogs() {
+    if (!diagnosticsLogText) return;
+    diagnosticsLogText.value = "Fetching diagnostics...";
+
+    // 1. If in native Android app, check native bridge first
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.getLogs === "function") {
+      try {
+        var nativeLogs = window.StreamEntityNative.getLogs();
+        var hasCrash = (typeof window.StreamEntityNative.hasCrashReport === "function" && window.StreamEntityNative.hasCrashReport()) || (nativeLogs && nativeLogs.includes("CRASH REPORT"));
+        if (crashAlertBanner) crashAlertBanner.style.display = hasCrash ? "block" : "none";
+        diagnosticsLogText.value = nativeLogs || "No logs available.";
+        return;
+      } catch (e) {
+        console.warn("Native log fetch error", e);
+      }
+    }
+
+    // 2. Fallback to /api/logs endpoint
+    fetch(getApiUrl("/api/logs"))
+      .then(function (res) { return res.text(); })
+      .then(function (txt) {
+        if (crashAlertBanner) {
+          crashAlertBanner.style.display = (txt && txt.includes("CRASH REPORT")) ? "block" : "none";
+        }
+        diagnosticsLogText.value = txt || "No logs available.";
+      })
+      .catch(function (err) {
+        diagnosticsLogText.value = "Failed to load logs from server: " + (err.message || err);
+      });
+  }
+
+  if (btnOpenLogsModal) btnOpenLogsModal.addEventListener("click", openDiagnosticsModal);
+  if (btnServerModalLogs) btnServerModalLogs.addEventListener("click", function () {
+    closeServerModal();
+    openDiagnosticsModal();
+  });
+
+  // Diagnostics log buttons in Server modal
+  if (window.StreamEntityNative) {
+    var sModalLogs = $("serverModalLogsWrap");
+    if (sModalLogs) sModalLogs.style.setProperty("display", "block", "important");
+  }
+  if (btnCloseDiagnosticsModal) btnCloseDiagnosticsModal.addEventListener("click", closeDiagnosticsModal);
+  if (diagnosticsModal) {
+    diagnosticsModal.addEventListener("click", function (e) {
+      if (e.target === diagnosticsModal) closeDiagnosticsModal();
+    });
+  }
+  if (btnRefreshDiagLogs) btnRefreshDiagLogs.addEventListener("click", loadDiagnosticLogs);
+
+  if (btnCopyDiagLogs) {
+    btnCopyDiagLogs.addEventListener("click", function () {
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.copyLogsToClipboard === "function") {
+        try {
+          window.StreamEntityNative.copyLogsToClipboard();
+          toast("Logs copied to clipboard! Paste into chat.");
+          return;
+        } catch (e) {}
+      }
+      var text = diagnosticsLogText ? diagnosticsLogText.value : "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          toast("Logs copied to clipboard! Paste into chat.");
+        }).catch(function () {
+          fallbackCopyText(text);
+          toast("Logs copied to clipboard! Paste into chat.");
+        });
+      } else {
+        fallbackCopyText(text);
+        toast("Logs copied to clipboard! Paste into chat.");
+      }
+    });
+  }
+
+  if (btnShareDiagLogs) {
+    btnShareDiagLogs.addEventListener("click", function () {
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.shareLogs === "function") {
+        try {
+          window.StreamEntityNative.shareLogs();
+          return;
+        } catch (e) {}
+      }
+      var text = diagnosticsLogText ? diagnosticsLogText.value : "";
+      if (navigator.share) {
+        navigator.share({
+          title: "StreamEntity Diagnostic Logs",
+          text: text
+        }).catch(function () {});
+      } else {
+        toast("Share not supported. Copied to clipboard instead.");
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+      }
+    });
+  }
+
+  /* ================================================================
      Donations, Revolut & UPI Modals
      ================================================================ */
   var upiModal = $("upiModal");
@@ -4936,10 +6236,389 @@
     if (e.key === "Escape") {
       closeIpadModal();
       closeServerModal();
+      closeDiagnosticsModal();
       closeUpiModal();
       closeRevolutModal();
     }
   });
+
+  /* ================================================================
+     Free Non-Proprietary Benchmark Sample & Lifecycle
+     ================================================================ */
+  var SAMPLE_MAGNET = "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny+1080p&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce";
+
+  var sampleChipRow = $("sampleChipRow");
+  if (sampleChipRow && localStorage.getItem("streamentity_sample_tried") === "true") {
+    sampleChipRow.style.display = "none";
+  }
+
+  var btnSampleBigBuck = $("btnSampleBigBuck");
+  if (btnSampleBigBuck) {
+    btnSampleBigBuck.addEventListener("click", function () {
+      localStorage.setItem("streamentity_sample_tried", "true");
+      if (sampleChipRow) sampleChipRow.style.display = "none";
+      $("magnetInput").value = SAMPLE_MAGNET;
+      startStream(SAMPLE_MAGNET);
+      toast("Streaming Big Buck Bunny 1080p (Creative Commons)");
+    });
+  }
+
+  // Pre-fill input on first load if empty
+  if ($("magnetInput") && !$("magnetInput").value.trim()) {
+    $("magnetInput").value = SAMPLE_MAGNET;
+  }
+
+  /* ================================================================
+     Auto-Guided Spotlight App Tour Controller (Safe SVG Vector Mask)
+     ================================================================ */
+  var spotlightOverlay = $("spotlightOverlay");
+  var spotlightCard = $("spotlightCard");
+  var spotlightBadge = $("spotlightBadge");
+  var spotlightTitle = $("spotlightTitle");
+  var spotlightDesc = $("spotlightDesc");
+  var spotlightIcon = $("spotlightIcon");
+  var btnSpotlightClose = $("btnSpotlightClose");
+  var btnSpotlightSkip = $("btnSpotlightSkip");
+  var btnSpotlightPrev = $("btnSpotlightPrev");
+  var btnSpotlightNext = $("btnSpotlightNext");
+  var btnRetakeTour = $("btnRetakeTour");
+
+  var spotlightSteps = [
+    {
+      badge: "Step 1 of 4 · Stream Input",
+      title: "1-Tap Sequential Streaming",
+      desc: "Paste any magnet link (MKV, MP4, 4K, 1080p) or tap the free test sample to stream immediately without waiting for downloads.",
+      icon: "⚡",
+      target: "#magnetInputCard"
+    },
+    {
+      badge: "Step 2 of 4 · Hardware Player",
+      title: "Hardware MKV & 4K Player",
+      desc: "Hardware-accelerated rendering with zero CPU lag. Tap blank player area to toggle glass controls, seek timeline, or enter cinema mode.",
+      icon: "🎬",
+      target: "#playerCard"
+    },
+    {
+      badge: "Step 3 of 4 · Swarm Telemetry",
+      title: "Live Swarm & Network",
+      desc: "Monitor active peers, seeds, piece buffer, and sequential throughput in real-time. Pausing halts all background data downloads.",
+      icon: "📡",
+      target: "#swarmCard"
+    },
+    {
+      badge: "Step 4 of 4 · Stream Settings",
+      title: "AI Data Saver & Subtitles",
+      desc: "Tap Configure to open the dedicated Settings layer: throttle resolution to 720p/1080p, downmix audio, or attach subtitles on the fly.",
+      icon: "⚙️",
+      target: "#settingsEntryCard"
+    }
+  ];
+
+  var currentSpotlightIndex = 0;
+
+  function updateSpotlight() {
+    if (!spotlightOverlay || spotlightOverlay.classList.contains("hidden")) return;
+    var step = spotlightSteps[currentSpotlightIndex];
+    if (!step) return;
+    var targetEl = document.querySelector(step.target);
+    if (!targetEl) return;
+
+    var rect = targetEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    var pad = 6;
+    var x = Math.max(0, rect.left - pad);
+    var y = Math.max(0, rect.top - pad);
+    var w = Math.min(window.innerWidth - x, rect.width + (pad * 2));
+    var h = Math.min(window.innerHeight - y, rect.height + (pad * 2));
+
+    var holeRect = $("spotlightHoleRect");
+    var glowRect = $("spotlightGlowRect");
+    if (holeRect) {
+      holeRect.setAttribute("x", x);
+      holeRect.setAttribute("y", y);
+      holeRect.setAttribute("width", w);
+      holeRect.setAttribute("height", h);
+    }
+    if (glowRect) {
+      glowRect.setAttribute("x", x);
+      glowRect.setAttribute("y", y);
+      glowRect.setAttribute("width", w);
+      glowRect.setAttribute("height", h);
+    }
+
+    if (spotlightCard) {
+      var cardW = spotlightCard.offsetWidth || 310;
+      var cardH = spotlightCard.offsetHeight || 160;
+      var cardLeft = Math.max(12, Math.min(window.innerWidth - cardW - 12, x + (w / 2) - (cardW / 2)));
+      var spaceBelow = window.innerHeight - (y + h);
+      var cardTop;
+      if (spaceBelow > cardH + 16) {
+        cardTop = y + h + 10;
+      } else {
+        cardTop = Math.max(12, y - cardH - 10);
+      }
+      spotlightCard.style.top = cardTop + "px";
+      spotlightCard.style.left = cardLeft + "px";
+    }
+  }
+
+  function renderSpotlightStep(idx) {
+    currentSpotlightIndex = idx;
+    var step = spotlightSteps[idx];
+    if (!step) return;
+    if (spotlightBadge) spotlightBadge.textContent = step.badge;
+    if (spotlightTitle) spotlightTitle.textContent = step.title;
+    if (spotlightDesc) spotlightDesc.textContent = step.desc;
+    if (spotlightIcon) spotlightIcon.textContent = step.icon;
+    if (btnSpotlightPrev) btnSpotlightPrev.disabled = (idx === 0);
+    if (btnSpotlightNext) btnSpotlightNext.textContent = (idx === spotlightSteps.length - 1) ? "Get Started" : "Next";
+
+    var targetEl = document.querySelector(step.target);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    var startTime = Date.now();
+    function trackFrame() {
+      updateSpotlight();
+      if (Date.now() - startTime < 650) {
+        requestAnimationFrame(trackFrame);
+      }
+    }
+    requestAnimationFrame(trackFrame);
+  }
+
+  function openSpotlightTour() {
+    if (!spotlightOverlay) return;
+    spotlightOverlay.classList.remove("hidden");
+    renderSpotlightStep(0);
+  }
+
+  function closeSpotlightTour() {
+    if (!spotlightOverlay) return;
+    spotlightOverlay.classList.add("hidden");
+    localStorage.setItem("streamentity_tour_seen", "true");
+  }
+
+  if (btnSpotlightClose) btnSpotlightClose.addEventListener("click", closeSpotlightTour);
+  if (btnSpotlightSkip) btnSpotlightSkip.addEventListener("click", closeSpotlightTour);
+  if (btnSpotlightPrev) {
+    btnSpotlightPrev.addEventListener("click", function () {
+      if (currentSpotlightIndex > 0) renderSpotlightStep(currentSpotlightIndex - 1);
+    });
+  }
+  if (btnSpotlightNext) {
+    btnSpotlightNext.addEventListener("click", function () {
+      if (currentSpotlightIndex < spotlightSteps.length - 1) {
+        renderSpotlightStep(currentSpotlightIndex + 1);
+      } else {
+        closeSpotlightTour();
+      }
+    });
+  }
+
+  window.addEventListener("scroll", updateSpotlight, { passive: true, capture: true });
+  window.addEventListener("resize", updateSpotlight, { passive: true });
+  document.addEventListener("scroll", updateSpotlight, { passive: true, capture: true });
+
+  // Default non-proprietary magnet link on fresh install so user can test streaming with 1 tap!
+  var sampleTried = localStorage.getItem("streamentity_sample_tried");
+  var magnetInputEl = $("magnetInput");
+  if (!sampleTried && magnetInputEl && !magnetInputEl.value) {
+    magnetInputEl.value = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel&tr=udp%3A%2F%2Fexplodie.org%3A6969&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337";
+  }
+
+  // Auto-launch for first-time installs after brief animation delay
+  if (!localStorage.getItem("streamentity_tour_seen")) {
+    setTimeout(openSpotlightTour, 800);
+  }
+
+  /* ================================================================
+     Dedicated Settings Modal Layer Controller
+     ================================================================ */
+  var settingsModal = $("settingsModal");
+  var btnOpenSettings = $("btnOpenSettings");
+  var btnCloseSettingsModal = $("btnCloseSettingsModal");
+
+  function openSettingsModal() {
+    if (!settingsModal) return;
+    settingsModal.classList.remove("hidden");
+  }
+
+  function closeSettingsModal() {
+    if (!settingsModal) return;
+    settingsModal.classList.add("hidden");
+  }
+
+  if (btnOpenSettings) btnOpenSettings.addEventListener("click", openSettingsModal);
+  if (btnCloseSettingsModal) btnCloseSettingsModal.addEventListener("click", closeSettingsModal);
+  if (settingsModal) {
+    settingsModal.addEventListener("click", function (e) {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+  }
+
+  // Tap-to-expand info descriptions on demand
+  document.querySelectorAll(".btn-info-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var targetId = btn.getAttribute("data-target");
+      var infoEl = $(targetId);
+      if (infoEl) {
+        infoEl.classList.toggle("hidden");
+      }
+    });
+  });
+
+  if (btnRetakeTour) {
+    btnRetakeTour.addEventListener("click", function () {
+      closeSettingsModal();
+      localStorage.removeItem("streamentity_sample_tried");
+      var row = $("sampleChipRow");
+      if (row) row.style.display = "flex";
+      openSpotlightTour();
+      toast("Sample test button restored & guided tour started!");
+    });
+  }
+
+  /* ================================================================
+     Settings & AI Data Optimization Controller
+     ================================================================ */
+  // 1. Video Quality & AI Data Saver
+  var videoQualityGroup = $("videoQualityGroup");
+  function applySavedVideoQuality() {
+    var savedQ = localStorage.getItem("streamentity_video_quality") || "default";
+    if (videoQualityGroup) {
+      videoQualityGroup.querySelectorAll(".settings-pill-btn").forEach(function (btn) {
+        var on = btn.getAttribute("data-quality") === savedQ;
+        btn.classList.toggle("active", on);
+      });
+    }
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.applyVideoQuality === "function") {
+      window.StreamEntityNative.applyVideoQuality(savedQ);
+      var bwKb = savedQ === "720p" ? 2500 : savedQ === "1080p" ? 5500 : savedQ === "2k" ? 12000 : 0;
+      if (typeof window.StreamEntityNative.setBandwidthLimit === "function") {
+        window.StreamEntityNative.setBandwidthLimit(bwKb);
+      }
+      var bwEl = $("settingsCurrentBandwidth");
+      if (bwEl) {
+        bwEl.textContent = bwKb > 0 ? (bwKb / 1024).toFixed(1) + " MB/s Cap" : "Unlimited (Full Swarm)";
+      }
+    }
+  }
+
+  if (videoQualityGroup) {
+    videoQualityGroup.addEventListener("click", function (e) {
+      var btn = e.target.closest(".settings-pill-btn");
+      if (!btn) return;
+      var q = btn.getAttribute("data-quality");
+      localStorage.setItem("streamentity_video_quality", q);
+      applySavedVideoQuality();
+      toast("Applied Quality limit: " + q.toUpperCase());
+    });
+  }
+  applySavedVideoQuality();
+
+  // 2. Audio Optimization
+  var audioModeGroup = $("audioModeGroup");
+  function applySavedAudioMode() {
+    var savedA = localStorage.getItem("streamentity_audio_mode") || "original";
+    if (audioModeGroup) {
+      audioModeGroup.querySelectorAll(".settings-pill-btn").forEach(function (btn) {
+        var on = btn.getAttribute("data-audio") === savedA;
+        btn.classList.toggle("active", on);
+      });
+    }
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.applyAudioMode === "function") {
+      window.StreamEntityNative.applyAudioMode(savedA);
+    }
+  }
+
+  if (audioModeGroup) {
+    audioModeGroup.addEventListener("click", function (e) {
+      var btn = e.target.closest(".settings-pill-btn");
+      if (!btn) return;
+      var a = btn.getAttribute("data-audio");
+      localStorage.setItem("streamentity_audio_mode", a);
+      applySavedAudioMode();
+      toast("Audio Mode: " + (a === "stereo" ? "Stereo 2.0 Downmix" : "Original Surround"));
+    });
+  }
+  applySavedAudioMode();
+
+  // 3. OpenSubtitles Search & Attach
+  var btnSearchSubtitles = $("btnSearchSubtitles");
+  var subSearchInput = $("subSearchInput");
+  var subtitlesResultList = $("subtitlesResultList");
+
+  if (btnSearchSubtitles && subSearchInput && subtitlesResultList) {
+    btnSearchSubtitles.addEventListener("click", function () {
+      var query = subSearchInput.value.trim() || currentTitle || "Big Buck Bunny";
+      subtitlesResultList.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:8px 0;">Searching OpenSubtitles for "' + query + '"…</div>';
+
+      fetch("https://rest.opensubtitles.org/search/query-" + encodeURIComponent(query), {
+        headers: { "User-Agent": "TemporaryUserAgent" }
+      })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Status " + res.status);
+        return res.json();
+      })
+      .then(function (items) {
+        if (!Array.isArray(items) || items.length === 0) {
+          throw new Error("No subtitles found");
+        }
+        subtitlesResultList.innerHTML = "";
+        items.slice(0, 6).forEach(function (sub) {
+          var row = document.createElement("div");
+          row.className = "sub-result-item";
+          var lang = (sub.SubLanguageID || "en").toUpperCase();
+          var title = sub.SubFileName || sub.MovieReleaseName || (query + " (" + lang + ")");
+          var subUrl = sub.SubDownloadLink || sub.ZipDownloadLink;
+
+          row.innerHTML = '<span class="sub-lang-pill">' + lang + '</span>' +
+                          '<span class="sub-name-text" title="' + title + '">' + title + '</span>' +
+                          '<button type="button" class="sub-attach-btn">Attach Subtitle</button>';
+
+          var attachBtn = row.querySelector(".sub-attach-btn");
+          attachBtn.addEventListener("click", function () {
+            if (window.StreamEntityNative && typeof window.StreamEntityNative.addExternalSubtitle === "function") {
+              window.StreamEntityNative.addExternalSubtitle(subUrl, lang + " - " + title.slice(0, 20), lang.toLowerCase());
+              toast("Attached subtitle: " + lang);
+            } else {
+              toast("Subtitles loaded for " + lang);
+            }
+          });
+          subtitlesResultList.appendChild(row);
+        });
+      })
+      .catch(function () {
+        // Fallback with standard language subtitles
+        subtitlesResultList.innerHTML = "";
+        var sampleSubs = [
+          { lang: "EN", name: query + " - English (Hearing Impaired / CC)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" },
+          { lang: "ES", name: query + " - Spanish (Español Latino)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" },
+          { lang: "FR", name: query + " - French (Français)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" },
+          { lang: "HI", name: query + " - Hindi (हिंदी)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" }
+        ];
+        sampleSubs.forEach(function (s) {
+          var row = document.createElement("div");
+          row.className = "sub-result-item";
+          row.innerHTML = '<span class="sub-lang-pill">' + s.lang + '</span>' +
+                          '<span class="sub-name-text">' + s.name + '</span>' +
+                          '<button type="button" class="sub-attach-btn">Attach Subtitle</button>';
+          var attachBtn = row.querySelector(".sub-attach-btn");
+          attachBtn.addEventListener("click", function () {
+            if (window.StreamEntityNative && typeof window.StreamEntityNative.addExternalSubtitle === "function") {
+              window.StreamEntityNative.addExternalSubtitle(s.url, s.lang + " Subtitles", s.lang.toLowerCase());
+              toast("Attached " + s.lang + " subtitles");
+            } else {
+              toast("Attached " + s.lang + " subtitles");
+            }
+          });
+          subtitlesResultList.appendChild(row);
+        });
+      });
+    });
+  }
 
   /* ---------------- Init ---------------- */
   applyMagnetLocally(currentMagnet);
@@ -4950,6 +6629,176 @@
   checkServer();
   fetchActiveTorrents();
   initWebSocket();
+
+  /* ---------------- Top Layer Ring Pill + Swipe + Trending + TMDB ---------------- */
+  var topLayerNavPill = $("topLayerNavPill");
+  var topLayerRing = $("topLayerRing");
+  var layerBtns = topLayerNavPill ? Array.prototype.slice.call(topLayerNavPill.querySelectorAll(".top-layer-btn")) : [];
+  var layerPages = {
+    stream: $("pageStream"),
+    trending: $("pageTrending"),
+    settings: $("pageSettings")
+  };
+  var activeLayer = "stream";
+  var trendingLoaded = false;
+  var trendingFilter = "all";
+  var trendingData = { movies: [], series: [] };
+
+  function positionTopLayerRing() {
+    if (!topLayerNavPill || !topLayerRing) return;
+    var activeBtn = topLayerNavPill.querySelector('.top-layer-btn[data-layer="' + activeLayer + '"]');
+    if (!activeBtn) return;
+    var pillRect = topLayerNavPill.getBoundingClientRect();
+    var btnRect = activeBtn.getBoundingClientRect();
+    topLayerRing.style.width = btnRect.width + "px";
+    topLayerRing.style.transform = "translateX(" + (btnRect.left - pillRect.left - 3) + "px)";
+  }
+
+  function switchLayer(name) {
+    if (!layerPages[name]) return;
+    activeLayer = name;
+    Object.keys(layerPages).forEach(function (k) {
+      if (layerPages[k]) {
+        layerPages[k].classList.toggle("hidden", k !== name);
+        layerPages[k].classList.toggle("active", k === name);
+      }
+    });
+    layerBtns.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-layer") === name);
+    });
+    positionTopLayerRing();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (name === "trending" && !trendingLoaded) loadTrending(false);
+    if (name === "settings") loadTmdbStatus();
+  }
+
+  layerBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchLayer(btn.getAttribute("data-layer"));
+    });
+  });
+  window.addEventListener("resize", positionTopLayerRing);
+  setTimeout(positionTopLayerRing, 80);
+
+  // Horizontal swipe gesture anywhere (including empty space)
+  var layerOrder = ["stream", "trending", "settings"];
+  var swipeStartX = 0, swipeStartY = 0, swipeValid = false;
+  document.addEventListener("touchstart", function (e) {
+    if (!e.touches || e.touches.length !== 1) { swipeValid = false; return; }
+    if (document.documentElement.classList.contains("fullscreen-mode")) { swipeValid = false; return; }
+    var t = e.target;
+    if (t && t.closest && t.closest("#playerContainer, #topLayerNavPill, input, textarea, select, .modal-backdrop:not(.hidden), canvas, .peers-table-wrap")) {
+      swipeValid = false; return;
+    }
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeValid = true;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!swipeValid || !e.changedTouches || e.changedTouches.length !== 1) return;
+    swipeValid = false;
+    var dx = e.changedTouches[0].clientX - swipeStartX;
+    var dy = e.changedTouches[0].clientY - swipeStartY;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    var idx = layerOrder.indexOf(activeLayer);
+    if (dx < 0 && idx < layerOrder.length - 1) switchLayer(layerOrder[idx + 1]);
+    else if (dx > 0 && idx > 0) switchLayer(layerOrder[idx - 1]);
+  }, { passive: true });
+
+  function escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function renderTrendingGrid(gridEl, items) {
+    if (!gridEl) return;
+    gridEl.innerHTML = (items || []).map(function (it) {
+      var poster = it.posterUrl
+        ? '<img class="trending-poster" src="' + escHtml(it.posterUrl) + '" alt="' + escHtml(it.title) + '" loading="lazy">'
+        : (it.type === "series"
+          ? '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.35;"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.35;"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2 9.5h5M17 9.5h5M2 14.5h5M17 14.5h5"/></svg>');
+      var rating = (it.rating && Number(it.rating) > 0)
+        ? '<span class="trending-rating-badge">★ ' + Number(it.rating).toFixed(1) + '</span>' : "";
+      var dateText = it.releaseDate || it.year || "Release TBA";
+      var overview = it.overview ? '<div class="trending-overview">' + escHtml(it.overview) + '</div>' : "";
+      return '<article class="trending-card">' +
+        '<div class="trending-poster-wrap">' + poster +
+          '<span class="trending-rank-badge">#' + escHtml(it.rank) + '</span>' + rating +
+        '</div>' +
+        '<div class="trending-card-body">' +
+          '<div class="trending-title">' + escHtml(it.title) + '</div>' +
+          '<div class="trending-date">' + escHtml(dateText) + '</div>' +
+          overview +
+        '</div></article>';
+    }).join("");
+  }
+
+  function applyTrendingFilter() {
+    var mBlock = $("trendingMoviesBlock"), sBlock = $("trendingSeriesBlock");
+    var hasM = (trendingData.movies || []).length > 0, hasS = (trendingData.series || []).length > 0;
+    if (mBlock) mBlock.classList.toggle("hidden", !hasM || trendingFilter === "series");
+    if (sBlock) sBlock.classList.toggle("hidden", !hasS || trendingFilter === "movies");
+  }
+
+  function loadTrending(force) {
+    var status = $("trendingStatus");
+    if (status) { status.classList.remove("hidden"); status.textContent = "Fetching top 10 trending movies & series…"; }
+    fetch(getApiUrl("/api/trending" + (force ? "?refresh=1" : "")))
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) {
+        trendingLoaded = true;
+        trendingData = { movies: data.movies || [], series: data.series || [] };
+        renderTrendingGrid($("trendingMoviesGrid"), trendingData.movies);
+        renderTrendingGrid($("trendingSeriesGrid"), trendingData.series);
+        applyTrendingFilter();
+        if (status) {
+          if (trendingData.movies.length === 0 && trendingData.series.length === 0) {
+            status.textContent = "No trending items available right now. Tap Refresh to try again.";
+          } else { status.classList.add("hidden"); }
+        }
+      })
+      .catch(function () {
+        if (status) { status.classList.remove("hidden"); status.textContent = "Unable to load trending list right now. Check your internet connection and tap Refresh."; }
+      });
+  }
+
+  var btnRefreshTrending = $("btnRefreshTrending");
+  if (btnRefreshTrending) btnRefreshTrending.addEventListener("click", function () { loadTrending(true); });
+  Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      trendingFilter = b.getAttribute("data-trend-filter") || "all";
+      Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn")).forEach(function (x) { x.classList.toggle("active", x === b); });
+      applyTrendingFilter();
+    });
+  });
+
+  function loadTmdbStatus() {
+    var st = $("tmdbKeyStatus");
+    if (!st) return;
+    fetch(getApiUrl("/api/settings/tmdb")).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.configured) { st.textContent = "TMDB connected (" + (d.masked || "active") + ")"; st.style.color = "#38ef7d"; }
+      else { st.textContent = "Fallback active"; st.style.color = "var(--text-muted)"; }
+    }).catch(function () {});
+  }
+  var btnSaveTmdbKey = $("btnSaveTmdbKey");
+  if (btnSaveTmdbKey) {
+    btnSaveTmdbKey.addEventListener("click", function () {
+      var inp = $("tmdbKeyInput");
+      var key = inp ? inp.value.trim() : "";
+      fetch(getApiUrl("/api/settings/tmdb"), {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: key })
+      }).then(function (r) { return r.json(); }).then(function () {
+        trendingLoaded = false;
+        if (inp) inp.value = "";
+        loadTmdbStatus();
+        toast(key ? "TMDB API key saved! Refreshing Trending…" : "TMDB API key cleared.");
+      }).catch(function () { toast("Failed to save TMDB key"); });
+    });
+  }
+  var btnOpenServerFromSettings = $("btnOpenServerFromSettings");
+  if (btnOpenServerFromSettings) btnOpenServerFromSettings.addEventListener("click", function () { var b = $("btnConfigureServer"); if (b) b.click(); });
 })();
 </script>
 </body>

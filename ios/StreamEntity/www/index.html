@@ -1111,8 +1111,17 @@
       height:26px;
       border-radius:999px;
     }
-    .apple-playback-triplet{gap:18px}
-    .player-main-title{font-size:16px}
+    .apple-playback-triplet{gap:16px}
+    .apple-center-lens-btn{width:54px;height:54px}
+    .apple-orbit-glass-btn{width:42px;height:42px}
+    .player-hud{padding:8px 12px 10px}
+    .player-top-row{margin-top:0}
+    .player-bottom-stage{gap:4px}
+    .player-meta-badges{flex-wrap:nowrap;gap:4px;margin-bottom:3px;overflow-x:auto}
+    .meta-badge{font-size:9px;padding:2px 6px;white-space:nowrap}
+    .player-main-title{font-size:15px;line-height:1.15;margin:0}
+    .player-file-subtext{display:none}
+    .player-time-row{margin-top:3px}
     .radar-canvas{height:auto;aspect-ratio:1100/560}
     .swarm-card .card-foot{padding-left:12px;padding-right:12px}
     .swarm-card .legend{gap:4px;font-size:9px}
@@ -1225,6 +1234,185 @@
     }
     html[data-theme="dark"] .swarm-card:not(.is-idle) .i-thick{animation:none;background-color:#0a84ff}
   }
+  /* ---------- iOS/iPadOS 3-Page Architecture & Top Layer Pill Switcher ---------- */
+  .app-layer-page { width: 100%; display: flex; flex-direction: column; gap: 18px; }
+  .app-layer-page.hidden { display: none !important; }
+
+  .top-layer-nav {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--stroke-soft);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    gap: 2px;
+    height: 36px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .top-layer-ring {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: 72px;
+    border-radius: 999px;
+    background: rgba(56, 239, 125, 0.14);
+    border: 1.5px solid #38ef7d;
+    box-shadow: 0 0 12px rgba(56, 239, 125, 0.28);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  html[data-theme="light"] .top-layer-ring {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: #16a34a;
+    box-shadow: 0 0 10px rgba(22, 163, 74, 0.22);
+  }
+  .top-layer-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.18s ease;
+  }
+  .top-layer-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .top-layer-btn.active { color: #ffffff; }
+  html[data-theme="light"] .top-layer-btn.active { color: #111827; }
+  @media (max-width: 720px) {
+    .top-layer-btn span { display: none; }
+    .top-layer-btn { padding: 0 9px; }
+  }
+
+  /* ---------- Trending Page (Page 2) ---------- */
+  .trending-header-card {
+    background: var(--panel-solid);
+    border: 1px solid var(--stroke-soft);
+    border-radius: var(--radius-lg, 18px);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .trending-filter-row {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--stroke-soft);
+    box-sizing: border-box;
+  }
+  .trending-filter-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 700;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .trending-filter-btn.active { background: var(--cta-bg, #fff); color: var(--cta-color, #000); }
+  #btnRefreshTrending {
+    height: 40px !important;
+    padding: 0 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    box-sizing: border-box !important;
+  }
+  .trending-section-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin: 4px 2px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trending-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 14px;
+  }
+  .trending-card {
+    background: var(--panel-solid);
+    border: 1px solid var(--stroke-soft);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .trending-poster-wrap {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .trending-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .trending-rank-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #38ef7d;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 239, 125, 0.45);
+  }
+  .trending-rating-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #fbbf24;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+  }
+  .trending-card-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .trending-title { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .trending-date { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .trending-overview { font-size: 11px; color: var(--text-2); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+  .trending-empty { background: var(--panel-solid); border: 1px dashed var(--stroke-soft); border-radius: 16px; padding: 28px 18px; text-align: center; color: var(--text-2); font-size: 13px; }
+  .settings-page-wrap { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; width: 100%; }
+  .settings-page-title { font-size: 20px; font-weight: 800; color: var(--text); margin: 2px 4px 4px; display: flex; align-items: center; gap: 8px; }
 </style>
 </head>
 <body class="apple-dark">
@@ -1272,16 +1460,15 @@
         <button class="view-btn" data-view="cinema">Cinema</button>
         <button class="view-btn" data-view="swarm">Swarm</button>
       </div>
-      <!-- Connect iPad / Mobile QR Button -->
-      <button type="button" id="btnConnectIpad" class="theme-toggle-btn connect-device-btn" title="Stream on iPad or Phone" aria-label="Connect iPad">
+      <!-- Share / QR Code Button -->
+      <button type="button" id="btnConnectIpad" class="theme-toggle-btn connect-device-btn" title="Share StreamEntity via QR Code" aria-label="Share">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
-          <line x1="12" y1="18" x2="12.01" y2="18"/>
+          <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
         </svg>
-        <span class="device-btn-text">iPad</span>
+        <span class="device-btn-text">Share</span>
       </button>
-
-
 
       <!-- Separate dark / light mode toggle, same pill style, in 1 row with others -->
       <button type="button" id="themeToggle" class="theme-toggle-btn" aria-pressed="true" aria-label="Switch to light mode" title="Switch to light mode">
@@ -1292,10 +1479,30 @@
           <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
         </svg>
       </button>
+
+      <!-- Top Layer Switcher Pill (right side of light/dark toggle, aligned in the same row) -->
+      <nav id="topLayerNavPill" class="top-layer-nav apple-glass-pill" aria-label="App pages">
+        <div id="topLayerRing" class="top-layer-ring" aria-hidden="true"></div>
+        <button type="button" class="top-layer-btn active" data-layer="stream" title="Stream">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span>Stream</span>
+        </button>
+        <button type="button" class="top-layer-btn" data-layer="trending" title="Trending">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span>Trending</span>
+        </button>
+        <button type="button" class="top-layer-btn" data-layer="settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main class="main-content">
+
+    <!-- ===================== PAGE 1: STREAM ===================== -->
+    <div id="pageStream" class="app-layer-page active">
 
     <!-- Magnet Input Bar -->
     <section class="search-input-card" id="magnetInputCard">
@@ -1853,24 +2060,135 @@
       </div>
     </section>
 
-    <!-- Settings Entry Card (Crisp & Minimal) -->
-    <section class="settings-entry-card" id="settingsEntryCard" style="margin-top:16px;">
-      <div class="settings-entry-bar" id="btnOpenSettings" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px 18px;background:var(--panel);border:1px solid var(--stroke-soft);border-radius:18px;transition:all .18s ease;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:22px;">⚙️</span>
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:14px;font-weight:700;letter-spacing:0.04em;color:#fff;">Settings</span>
-            </div>
-            <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Playback quality, audio &amp; subtitles</span>
-          </div>
+    </div><!-- /#pageStream -->
+
+    <!-- ===================== PAGE 2: TRENDING ===================== -->
+    <div id="pageTrending" class="app-layer-page hidden">
+      <div class="trending-header-card">
+        <div>
+          <h2 style="margin:0;font-size:17px;font-weight:800;color:var(--text);">Trending Now</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--text-2);">Top 10 movies &amp; series with details &amp; posters</p>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;color:#38ef7d;font-size:12px;font-weight:600;">
-          <span>Configure →</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="trending-filter-row" role="group" aria-label="Filter trending">
+            <button type="button" class="trending-filter-btn active" data-trend-filter="all">All</button>
+            <button type="button" class="trending-filter-btn" data-trend-filter="movies">Movies</button>
+            <button type="button" class="trending-filter-btn" data-trend-filter="series">Series</button>
+          </div>
+          <button type="button" id="btnRefreshTrending" class="server-test-btn">↻ Refresh</button>
         </div>
       </div>
-    </section>
 
+      <div id="trendingStatus" class="trending-empty">Loading trending movies &amp; series…</div>
+
+      <div id="trendingMoviesBlock" class="hidden">
+        <div class="trending-section-title">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2 9.5h5M17 9.5h5M2 14.5h5M17 14.5h5"/></svg>
+          <span>Top 10 Trending Movies</span>
+        </div>
+        <div id="trendingMoviesGrid" class="trending-grid"></div>
+      </div>
+
+      <div id="trendingSeriesBlock" class="hidden">
+        <div class="trending-section-title">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>
+          <span>Top 10 Trending Series</span>
+        </div>
+        <div id="trendingSeriesGrid" class="trending-grid"></div>
+      </div>
+    </div><!-- /#pageTrending -->
+
+    <!-- ===================== PAGE 3: SETTINGS ===================== -->
+    <div id="pageSettings" class="app-layer-page hidden">
+      <div class="settings-page-wrap">
+        <h2 class="settings-page-title">Settings</h2>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Video Quality</span>
+            <button type="button" class="btn-info-toggle" data-target="infoQuality" style="font-size:11px;color:#38ef7d;background:none;border:none;cursor:pointer;padding:2px 4px;">ⓘ Info</button>
+          </div>
+          <div id="infoQuality" class="settings-info-text hidden" style="font-size:11.5px;color:var(--text-muted);background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;line-height:1.45;">
+            Caps video bitrate and resolution dynamically to save mobile data, even on 4K torrents.
+          </div>
+          <div class="settings-pill-group" id="videoQualityGroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="settings-pill-btn active" data-quality="default" style="padding:10px 12px;font-size:12px;text-align:center;">Default (4K Source)</button>
+            <button type="button" class="settings-pill-btn" data-quality="2k" style="padding:10px 12px;font-size:12px;text-align:center;">2K (1440p)</button>
+            <button type="button" class="settings-pill-btn" data-quality="1080p" style="padding:10px 12px;font-size:12px;text-align:center;">1080p FHD</button>
+            <button type="button" class="settings-pill-btn" data-quality="720p" style="padding:10px 12px;font-size:12px;text-align:center;">720p Saver</button>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Audio Track</span>
+            <button type="button" class="btn-info-toggle" data-target="infoAudio" style="font-size:11px;color:#38ef7d;background:none;border:none;cursor:pointer;padding:2px 4px;">ⓘ Info</button>
+          </div>
+          <div id="infoAudio" class="settings-info-text hidden" style="font-size:11.5px;color:var(--text-muted);background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;line-height:1.45;">
+            Downmixes 5.1/7.1 surround sound to high-efficiency Stereo 2.0 to conserve mobile bandwidth.
+          </div>
+          <div class="settings-pill-group" id="audioModeGroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="settings-pill-btn active" data-audio="original" style="padding:10px 12px;font-size:12px;text-align:center;">Original Audio</button>
+            <button type="button" class="settings-pill-btn" data-audio="stereo" style="padding:10px 12px;font-size:12px;text-align:center;">Stereo 2.0 Downmix</button>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Active Stream Info</span>
+          <div class="settings-readout-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
+              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Video</div>
+              <div class="readout-val" id="settingsCurrentVideoRes" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Source</div>
+            </div>
+            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
+              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Audio</div>
+              <div class="readout-val" id="settingsCurrentAudioMode" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Original</div>
+            </div>
+            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
+              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Bandwidth</div>
+              <div class="readout-val" id="settingsCurrentBandwidth" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Unlimited</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Subtitles</span>
+          <div class="sub-search-row" style="display:flex;gap:8px;">
+            <input type="text" id="subSearchInput" class="sub-search-input" placeholder="Search OpenSubtitles (e.g. Big Buck Bunny)..." style="flex:1;padding:9px 14px;background:rgba(0,0,0,0.35);border:1px solid var(--stroke);border-radius:10px;color:#fff;font-size:12px;outline:none;">
+            <button type="button" id="btnSearchSubtitles" class="sub-search-btn" style="padding:9px 16px;background:#fff;color:#000;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">Search</button>
+          </div>
+          <div id="subtitlesResultList" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">TMDB API Key (Optional)</span>
+            <span id="tmdbKeyStatus" style="font-size:11px;color:var(--text-muted);font-weight:600;">Fallback active</span>
+          </div>
+          <span style="font-size:11.5px;color:var(--text-muted);line-height:1.4;">Add your TMDB API key for enhanced movie &amp; series posters, ratings, and release dates on the Trending page.</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="password" id="tmdbKeyInput" placeholder="Paste TMDB v3 API key..." style="flex:1;min-width:180px;padding:9px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:10px;color:var(--text);font-size:12px;outline:none;">
+            <button type="button" id="btnSaveTmdbKey" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">Save</button>
+          </div>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Cloud / Server</span>
+            <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Configure remote or local streaming engine</span>
+          </div>
+          <button type="button" id="btnOpenServerFromSettings" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">Configure</button>
+        </div>
+
+        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Guided Tour</span>
+            <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Learn key features and button controls</span>
+          </div>
+          <button type="button" id="btnRetakeTour" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">▶ Start Tour</button>
+        </div>
+      </div>
+    </div><!-- /#pageSettings -->
 
   </main>
 
@@ -1999,92 +2317,10 @@
     </div>
   </div>
 
-  <!-- Dedicated Stream Settings Modal Layer -->
-  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="modal-card settings-modal-sheet" style="width:min(520px, calc(100vw - 28px));max-height:86vh;padding:0;overflow:hidden;border-radius:22px;background:#141418;border:1px solid var(--stroke-soft);box-shadow:0 24px 70px rgba(0,0,0,0.75);display:flex;flex-direction:column;">
-      <div class="modal-header" style="flex-shrink:0;padding:16px 20px;border-bottom:1px solid var(--stroke-soft);background:var(--panel);display:flex;align-items:center;justify-content:space-between;">
-        <div class="modal-title-cluster" style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:18px;">⚙️</span>
-          <h3 id="settingsModalTitle" class="modal-title" style="margin:0;font-size:16px;font-weight:700;color:var(--text);">Settings</h3>
-        </div>
-        <button type="button" id="btnCloseSettingsModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
-      </div>
-
-      <div class="modal-body" style="padding:16px 18px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;background:#121216;">
-        <!-- 1. Resolution / Quality Card -->
-        <div class="settings-modal-card" style="background:var(--panel);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Video Quality</span>
-            <button type="button" class="btn-info-toggle" data-target="infoQuality" style="font-size:11px;color:#38ef7d;background:none;border:none;cursor:pointer;padding:2px 4px;">ⓘ Info</button>
-          </div>
-          <div id="infoQuality" class="settings-info-text hidden" style="font-size:11.5px;color:var(--text-muted);background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;line-height:1.45;">
-            Caps video bitrate and resolution dynamically to save mobile data, even on 4K torrents.
-          </div>
-          <div class="settings-pill-group" id="videoQualityGroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" class="settings-pill-btn active" data-quality="default" style="padding:10px 12px;font-size:12px;text-align:center;">Default (4K Source)</button>
-            <button type="button" class="settings-pill-btn" data-quality="2k" style="padding:10px 12px;font-size:12px;text-align:center;">2K (1440p)</button>
-            <button type="button" class="settings-pill-btn" data-quality="1080p" style="padding:10px 12px;font-size:12px;text-align:center;">1080p FHD</button>
-            <button type="button" class="settings-pill-btn" data-quality="720p" style="padding:10px 12px;font-size:12px;text-align:center;">720p Saver</button>
-          </div>
-        </div>
-
-        <!-- 2. Audio Card -->
-        <div class="settings-modal-card" style="background:var(--panel);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Audio Track</span>
-            <button type="button" class="btn-info-toggle" data-target="infoAudio" style="font-size:11px;color:#38ef7d;background:none;border:none;cursor:pointer;padding:2px 4px;">ⓘ Info</button>
-          </div>
-          <div id="infoAudio" class="settings-info-text hidden" style="font-size:11.5px;color:var(--text-muted);background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;line-height:1.45;">
-            Downmixes 5.1/7.1 surround sound to high-efficiency Stereo 2.0 to conserve mobile bandwidth.
-          </div>
-          <div class="settings-pill-group" id="audioModeGroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" class="settings-pill-btn active" data-audio="original" style="padding:10px 12px;font-size:12px;text-align:center;">Original Audio</button>
-            <button type="button" class="settings-pill-btn" data-audio="stereo" style="padding:10px 12px;font-size:12px;text-align:center;">Stereo 2.0 Downmix</button>
-          </div>
-        </div>
-
-        <!-- 3. Active Stream Telemetry Card -->
-        <div class="settings-modal-card" style="background:var(--panel);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Active Stream Info</span>
-          <div class="settings-readout-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
-              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Video</div>
-              <div class="readout-val" id="settingsCurrentVideoRes" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Source</div>
-            </div>
-            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
-              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Audio</div>
-              <div class="readout-val" id="settingsCurrentAudioMode" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Original</div>
-            </div>
-            <div class="settings-readout-box" style="padding:10px 8px;background:rgba(0,0,0,0.3);border:1px solid var(--stroke-soft);border-radius:12px;text-align:center;">
-              <div class="readout-label" style="font-size:10px;color:var(--text-muted);">Bandwidth</div>
-              <div class="readout-val" id="settingsCurrentBandwidth" style="font-size:11.5px;font-weight:700;color:#38ef7d;margin-top:2px;">Unlimited</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. OpenSubtitles Card -->
-        <div class="settings-modal-card" style="background:var(--panel);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Subtitles</span>
-          <div class="sub-search-row" style="display:flex;gap:8px;">
-            <input type="text" id="subSearchInput" class="sub-search-input" placeholder="Search OpenSubtitles (e.g. Big Buck Bunny)..." style="flex:1;padding:9px 14px;background:rgba(0,0,0,0.35);border:1px solid var(--stroke);border-radius:10px;color:#fff;font-size:12px;outline:none;">
-            <button type="button" id="btnSearchSubtitles" class="sub-search-btn" style="padding:9px 16px;background:#fff;color:#000;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">Search</button>
-          </div>
-          <div id="subtitlesResultList" style="margin-top:4px;"></div>
-        </div>
-
-        <!-- 5. Guided Tour Card -->
-        <div class="settings-modal-card" style="background:var(--panel);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div>
-              <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Guided Tour</span>
-              <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Learn key features and button controls</span>
-            </div>
-            <button type="button" id="btnRetakeTour" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">
-              ▶ Start Tour
-            </button>
-          </div>
-        </div>
-      </div>
+  <!-- Legacy Settings Modal Wrapper (controls now live on Page 3: Settings) -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" style="display:none !important;">
+    <div class="modal-card">
+      <button type="button" id="btnCloseSettingsModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
     </div>
   </div>
 
@@ -6393,6 +6629,176 @@
   checkServer();
   fetchActiveTorrents();
   initWebSocket();
+
+  /* ---------------- Top Layer Ring Pill + Swipe + Trending + TMDB ---------------- */
+  var topLayerNavPill = $("topLayerNavPill");
+  var topLayerRing = $("topLayerRing");
+  var layerBtns = topLayerNavPill ? Array.prototype.slice.call(topLayerNavPill.querySelectorAll(".top-layer-btn")) : [];
+  var layerPages = {
+    stream: $("pageStream"),
+    trending: $("pageTrending"),
+    settings: $("pageSettings")
+  };
+  var activeLayer = "stream";
+  var trendingLoaded = false;
+  var trendingFilter = "all";
+  var trendingData = { movies: [], series: [] };
+
+  function positionTopLayerRing() {
+    if (!topLayerNavPill || !topLayerRing) return;
+    var activeBtn = topLayerNavPill.querySelector('.top-layer-btn[data-layer="' + activeLayer + '"]');
+    if (!activeBtn) return;
+    var pillRect = topLayerNavPill.getBoundingClientRect();
+    var btnRect = activeBtn.getBoundingClientRect();
+    topLayerRing.style.width = btnRect.width + "px";
+    topLayerRing.style.transform = "translateX(" + (btnRect.left - pillRect.left - 3) + "px)";
+  }
+
+  function switchLayer(name) {
+    if (!layerPages[name]) return;
+    activeLayer = name;
+    Object.keys(layerPages).forEach(function (k) {
+      if (layerPages[k]) {
+        layerPages[k].classList.toggle("hidden", k !== name);
+        layerPages[k].classList.toggle("active", k === name);
+      }
+    });
+    layerBtns.forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-layer") === name);
+    });
+    positionTopLayerRing();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (name === "trending" && !trendingLoaded) loadTrending(false);
+    if (name === "settings") loadTmdbStatus();
+  }
+
+  layerBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchLayer(btn.getAttribute("data-layer"));
+    });
+  });
+  window.addEventListener("resize", positionTopLayerRing);
+  setTimeout(positionTopLayerRing, 80);
+
+  // Horizontal swipe gesture anywhere (including empty space)
+  var layerOrder = ["stream", "trending", "settings"];
+  var swipeStartX = 0, swipeStartY = 0, swipeValid = false;
+  document.addEventListener("touchstart", function (e) {
+    if (!e.touches || e.touches.length !== 1) { swipeValid = false; return; }
+    if (document.documentElement.classList.contains("fullscreen-mode")) { swipeValid = false; return; }
+    var t = e.target;
+    if (t && t.closest && t.closest("#playerContainer, #topLayerNavPill, input, textarea, select, .modal-backdrop:not(.hidden), canvas, .peers-table-wrap")) {
+      swipeValid = false; return;
+    }
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeValid = true;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!swipeValid || !e.changedTouches || e.changedTouches.length !== 1) return;
+    swipeValid = false;
+    var dx = e.changedTouches[0].clientX - swipeStartX;
+    var dy = e.changedTouches[0].clientY - swipeStartY;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    var idx = layerOrder.indexOf(activeLayer);
+    if (dx < 0 && idx < layerOrder.length - 1) switchLayer(layerOrder[idx + 1]);
+    else if (dx > 0 && idx > 0) switchLayer(layerOrder[idx - 1]);
+  }, { passive: true });
+
+  function escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function renderTrendingGrid(gridEl, items) {
+    if (!gridEl) return;
+    gridEl.innerHTML = (items || []).map(function (it) {
+      var poster = it.posterUrl
+        ? '<img class="trending-poster" src="' + escHtml(it.posterUrl) + '" alt="' + escHtml(it.title) + '" loading="lazy">'
+        : (it.type === "series"
+          ? '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.35;"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.35;"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2 9.5h5M17 9.5h5M2 14.5h5M17 14.5h5"/></svg>');
+      var rating = (it.rating && Number(it.rating) > 0)
+        ? '<span class="trending-rating-badge">★ ' + Number(it.rating).toFixed(1) + '</span>' : "";
+      var dateText = it.releaseDate || it.year || "Release TBA";
+      var overview = it.overview ? '<div class="trending-overview">' + escHtml(it.overview) + '</div>' : "";
+      return '<article class="trending-card">' +
+        '<div class="trending-poster-wrap">' + poster +
+          '<span class="trending-rank-badge">#' + escHtml(it.rank) + '</span>' + rating +
+        '</div>' +
+        '<div class="trending-card-body">' +
+          '<div class="trending-title">' + escHtml(it.title) + '</div>' +
+          '<div class="trending-date">' + escHtml(dateText) + '</div>' +
+          overview +
+        '</div></article>';
+    }).join("");
+  }
+
+  function applyTrendingFilter() {
+    var mBlock = $("trendingMoviesBlock"), sBlock = $("trendingSeriesBlock");
+    var hasM = (trendingData.movies || []).length > 0, hasS = (trendingData.series || []).length > 0;
+    if (mBlock) mBlock.classList.toggle("hidden", !hasM || trendingFilter === "series");
+    if (sBlock) sBlock.classList.toggle("hidden", !hasS || trendingFilter === "movies");
+  }
+
+  function loadTrending(force) {
+    var status = $("trendingStatus");
+    if (status) { status.classList.remove("hidden"); status.textContent = "Fetching top 10 trending movies & series…"; }
+    fetch(getApiUrl("/api/trending" + (force ? "?refresh=1" : "")))
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) {
+        trendingLoaded = true;
+        trendingData = { movies: data.movies || [], series: data.series || [] };
+        renderTrendingGrid($("trendingMoviesGrid"), trendingData.movies);
+        renderTrendingGrid($("trendingSeriesGrid"), trendingData.series);
+        applyTrendingFilter();
+        if (status) {
+          if (trendingData.movies.length === 0 && trendingData.series.length === 0) {
+            status.textContent = "No trending items available right now. Tap Refresh to try again.";
+          } else { status.classList.add("hidden"); }
+        }
+      })
+      .catch(function () {
+        if (status) { status.classList.remove("hidden"); status.textContent = "Unable to load trending list right now. Check your internet connection and tap Refresh."; }
+      });
+  }
+
+  var btnRefreshTrending = $("btnRefreshTrending");
+  if (btnRefreshTrending) btnRefreshTrending.addEventListener("click", function () { loadTrending(true); });
+  Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      trendingFilter = b.getAttribute("data-trend-filter") || "all";
+      Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn")).forEach(function (x) { x.classList.toggle("active", x === b); });
+      applyTrendingFilter();
+    });
+  });
+
+  function loadTmdbStatus() {
+    var st = $("tmdbKeyStatus");
+    if (!st) return;
+    fetch(getApiUrl("/api/settings/tmdb")).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.configured) { st.textContent = "TMDB connected (" + (d.masked || "active") + ")"; st.style.color = "#38ef7d"; }
+      else { st.textContent = "Fallback active"; st.style.color = "var(--text-muted)"; }
+    }).catch(function () {});
+  }
+  var btnSaveTmdbKey = $("btnSaveTmdbKey");
+  if (btnSaveTmdbKey) {
+    btnSaveTmdbKey.addEventListener("click", function () {
+      var inp = $("tmdbKeyInput");
+      var key = inp ? inp.value.trim() : "";
+      fetch(getApiUrl("/api/settings/tmdb"), {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: key })
+      }).then(function (r) { return r.json(); }).then(function () {
+        trendingLoaded = false;
+        if (inp) inp.value = "";
+        loadTmdbStatus();
+        toast(key ? "TMDB API key saved! Refreshing Trending…" : "TMDB API key cleared.");
+      }).catch(function () { toast("Failed to save TMDB key"); });
+    });
+  }
+  var btnOpenServerFromSettings = $("btnOpenServerFromSettings");
+  if (btnOpenServerFromSettings) btnOpenServerFromSettings.addEventListener("click", function () { var b = $("btnConfigureServer"); if (b) b.click(); });
 })();
 </script>
 </body>

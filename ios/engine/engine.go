@@ -1,6 +1,7 @@
 package streamengine
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -15,6 +16,7 @@ import (
 	"github.com/anacrolix/torrent"
 	"github.com/anacrolix/torrent/storage"
 	"github.com/gorilla/websocket"
+	qrcode "github.com/skip2/go-qrcode"
 )
 
 type speedSample struct {
@@ -79,6 +81,7 @@ func Start(cacheDir string, wwwDir string, preferredPort int) (int, error) {
 	if err := os.MkdirAll(cacheDir, 0755); err != nil {
 		return 0, fmt.Errorf("mkdir cache: %w", err)
 	}
+	initTmdbKeyStorage(cacheDir)
 
 	cfg := torrent.NewDefaultClientConfig()
 	cfg.DataDir = cacheDir
@@ -169,6 +172,25 @@ func (es *EngineState) handleRequest(w http.ResponseWriter, r *http.Request) {
 			"platform": "ios",
 			"engine":   "anacrolix/torrent",
 		})
+	case path == "/api/qrcode" && r.Method == http.MethodGet:
+		es.handleQrCode(w)
+	case path == "/api/trending" && r.Method == http.MethodGet:
+		force := r.URL.Query().Get("refresh") == "1" || r.URL.Query().Get("refresh") == "true"
+		writeJSON(w, http.StatusOK, getTrending(force))
+	case path == "/api/settings/tmdb" && r.Method == http.MethodGet:
+		k := getTmdbKey()
+		masked := ""
+		if len(k) > 6 {
+			masked = k[:3] + "…" + k[len(k)-3:]
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"configured": k != "", "masked": masked})
+	case path == "/api/settings/tmdb" && r.Method == http.MethodPost:
+		var body struct {
+			APIKey string `json:"apiKey"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		setTmdbKey(body.APIKey)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "configured": getTmdbKey() != ""})
 	case path == "/api/torrents" && r.Method == http.MethodGet:
 		writeJSON(w, http.StatusOK, es.getTorrentSummaries())
 	case path == "/api/torrents/add" && r.Method == http.MethodPost:
@@ -194,6 +216,45 @@ func (es *EngineState) handleRequest(w http.ResponseWriter, r *http.Request) {
 	default:
 		es.serveStatic(w, r, path)
 	}
+}
+
+func getLocalLanIP() string {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return "127.0.0.1"
+	}
+	for _, iface := range ifaces {
+		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
+			continue
+		}
+		addrs, err := iface.Addrs()
+		if err != nil {
+			continue
+		}
+		for _, a := range addrs {
+			if ipNet, ok := a.(*net.IPNet); ok && !ipNet.IP.IsLoopback() {
+				if ip4 := ipNet.IP.To4(); ip4 != nil && ip4.IsPrivate() {
+					return ip4.String()
+				}
+			}
+		}
+	}
+	return "127.0.0.1"
+}
+
+func (es *EngineState) handleQrCode(w http.ResponseWriter) {
+	ip := getLocalLanIP()
+	u := fmt.Sprintf("http://%s:%d/", ip, es.port)
+	png, err := qrcode.Encode(u, qrcode.Medium, 280)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "qr encode failed"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"url":       u,
+		"ip":        ip,
+		"qrDataUrl": "data:image/png;base64," + base64.StdEncoding.EncodeToString(png),
+	})
 }
 
 func (es *EngineState) handleAddTorrent(w http.ResponseWriter, r *http.Request) {

@@ -20,7 +20,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
                 guard let self = self else { return }
                 self.localPort = port
                 if let url = URL(string: "http://127.0.0.1:\(port)/") {
-                    self.webView.load(URLRequest(url: url))
+                    var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+                    req.cachePolicy = .reloadIgnoringLocalCacheData
+                    self.webView.load(req)
                 }
             }
         }

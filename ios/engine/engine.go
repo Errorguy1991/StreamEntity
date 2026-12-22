@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -176,7 +177,11 @@ func (es *EngineState) handleRequest(w http.ResponseWriter, r *http.Request) {
 		es.handleQrCode(w)
 	case path == "/api/trending" && r.Method == http.MethodGet:
 		force := r.URL.Query().Get("refresh") == "1" || r.URL.Query().Get("refresh") == "true"
-		writeJSON(w, http.StatusOK, getTrending(force))
+		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+		if limit <= 0 {
+			limit = 10
+		}
+		writeJSON(w, http.StatusOK, getTrending(force, limit))
 	case path == "/api/settings/tmdb" && r.Method == http.MethodGet:
 		k := getTmdbKey()
 		masked := ""

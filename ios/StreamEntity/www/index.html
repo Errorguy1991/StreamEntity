@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="native-android">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -403,7 +403,11 @@
   .workspace-layout.view-cinema{grid-template-columns:minmax(0,1fr)}
   .workspace-layout.view-swarm{grid-template-columns:minmax(0,1fr)}
   .workspace-layout.view-swarm .player-column{display:none}
-  .workspace-layout.view-cinema .swarm-card{max-width:1180px;margin:0 auto;width:100%}
+  .workspace-layout.view-cinema .swarm-card{display:none !important}
+  #pageStream.cinema-only .torrents-overview-card,
+  #pageStream.cinema-only .active-streams-card,
+  #pageStream.cinema-only .swarm-drawer-card,
+  #pageStream.cinema-only .donate-card{display:none !important}
 
   /* Player column: player + now-streaming panel */
   .player-column{display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0}
@@ -2075,6 +2079,11 @@
             <button type="button" class="trending-filter-btn" data-trend-filter="movies">Movies</button>
             <button type="button" class="trending-filter-btn" data-trend-filter="series">Series</button>
           </div>
+          <div id="trendingLimitRow" class="trending-filter-row hidden" role="group" aria-label="Trending count">
+            <button type="button" class="trending-filter-btn trending-limit-btn active" data-trend-limit="10">Top 10</button>
+            <button type="button" class="trending-filter-btn trending-limit-btn" data-trend-limit="20">Top 20</button>
+            <button type="button" class="trending-filter-btn trending-limit-btn" data-trend-limit="30">Top 30</button>
+          </div>
           <button type="button" id="btnRefreshTrending" class="server-test-btn">↻ Refresh</button>
         </div>
       </div>
@@ -2084,7 +2093,7 @@
       <div id="trendingMoviesBlock" class="hidden">
         <div class="trending-section-title">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2 9.5h5M17 9.5h5M2 14.5h5M17 14.5h5"/></svg>
-          <span>Top 10 Trending Movies</span>
+          <span id="trendingMoviesTitle">Top 10 Trending Movies</span>
         </div>
         <div id="trendingMoviesGrid" class="trending-grid"></div>
       </div>
@@ -2092,7 +2101,7 @@
       <div id="trendingSeriesBlock" class="hidden">
         <div class="trending-section-title">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>
-          <span>Top 10 Trending Series</span>
+          <span id="trendingSeriesTitle">Top 10 Trending Series</span>
         </div>
         <div id="trendingSeriesGrid" class="trending-grid"></div>
       </div>
@@ -3817,8 +3826,11 @@
     btn.addEventListener("click", function () {
       document.querySelectorAll(".view-btn").forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
+      var view = btn.getAttribute("data-view");
       layout.classList.remove("view-split", "view-cinema", "view-swarm");
-      layout.classList.add("view-" + btn.getAttribute("data-view"));
+      layout.classList.add("view-" + view);
+      var pageStreamEl = $("pageStream");
+      if (pageStreamEl) pageStreamEl.classList.toggle("cinema-only", view === "cinema");
       setTimeout(function () {
         if (currentTab === "radar") drawRadar();
         if (currentTab === "timeline") drawTimeline();
@@ -6642,6 +6654,7 @@
   var activeLayer = "stream";
   var trendingLoaded = false;
   var trendingFilter = "all";
+  var trendingLimit = 10;
   var trendingData = { movies: [], series: [] };
 
   function positionTopLayerRing() {
@@ -6737,6 +6750,14 @@
 
   function applyTrendingFilter() {
     var mBlock = $("trendingMoviesBlock"), sBlock = $("trendingSeriesBlock");
+    var limitRow = $("trendingLimitRow");
+    var effLimit = (trendingFilter === "all") ? 10 : trendingLimit;
+    if (limitRow) limitRow.classList.toggle("hidden", trendingFilter === "all");
+    var mTitle = $("trendingMoviesTitle"), sTitle = $("trendingSeriesTitle");
+    if (mTitle) mTitle.textContent = "Top " + effLimit + " Trending Movies";
+    if (sTitle) sTitle.textContent = "Top " + effLimit + " Trending Series";
+    renderTrendingGrid($("trendingMoviesGrid"), (trendingData.movies || []).slice(0, effLimit));
+    renderTrendingGrid($("trendingSeriesGrid"), (trendingData.series || []).slice(0, effLimit));
     var hasM = (trendingData.movies || []).length > 0, hasS = (trendingData.series || []).length > 0;
     if (mBlock) mBlock.classList.toggle("hidden", !hasM || trendingFilter === "series");
     if (sBlock) sBlock.classList.toggle("hidden", !hasS || trendingFilter === "movies");
@@ -6744,14 +6765,13 @@
 
   function loadTrending(force) {
     var status = $("trendingStatus");
-    if (status) { status.classList.remove("hidden"); status.textContent = "Fetching top 10 trending movies & series…"; }
-    fetch(getApiUrl("/api/trending" + (force ? "?refresh=1" : "")))
+    var reqLimit = (trendingFilter === "all") ? 10 : trendingLimit;
+    if (status) { status.classList.remove("hidden"); status.textContent = "Fetching top trending movies & series…"; }
+    fetch(getApiUrl("/api/trending?limit=30" + (force ? "&refresh=1" : "")))
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
         trendingLoaded = true;
         trendingData = { movies: data.movies || [], series: data.series || [] };
-        renderTrendingGrid($("trendingMoviesGrid"), trendingData.movies);
-        renderTrendingGrid($("trendingSeriesGrid"), trendingData.series);
         applyTrendingFilter();
         if (status) {
           if (trendingData.movies.length === 0 && trendingData.series.length === 0) {
@@ -6766,10 +6786,17 @@
 
   var btnRefreshTrending = $("btnRefreshTrending");
   if (btnRefreshTrending) btnRefreshTrending.addEventListener("click", function () { loadTrending(true); });
-  Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn")).forEach(function (b) {
+  Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn:not(.trending-limit-btn)")).forEach(function (b) {
     b.addEventListener("click", function () {
       trendingFilter = b.getAttribute("data-trend-filter") || "all";
-      Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn")).forEach(function (x) { x.classList.toggle("active", x === b); });
+      Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn:not(.trending-limit-btn)")).forEach(function (x) { x.classList.toggle("active", x === b); });
+      applyTrendingFilter();
+    });
+  });
+  Array.prototype.slice.call(document.querySelectorAll(".trending-limit-btn")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      trendingLimit = parseInt(b.getAttribute("data-trend-limit") || "10", 10);
+      Array.prototype.slice.call(document.querySelectorAll(".trending-limit-btn")).forEach(function (x) { x.classList.toggle("active", x === b); });
       applyTrendingFilter();
     });
   });

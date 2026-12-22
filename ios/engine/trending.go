@@ -97,19 +97,32 @@ func setTmdbKey(k string) {
 	trendingMu.Unlock()
 }
 
-func getTrending(force bool) TrendingPayload {
+func getTrending(force bool, limit int) TrendingPayload {
+	if limit <= 0 {
+		limit = 10
+	}
+	if limit > 30 {
+		limit = 30
+	}
 	nowMs := time.Now().UnixMilli()
 	trendingMu.Lock()
 	if !force && trendingCache != nil && (nowMs-trendingLastMs) < trendingTTLMs {
-		cp := *trendingCache
+		cp := slicePayload(*trendingCache, limit)
 		trendingMu.Unlock()
 		return cp
 	}
 	trendingMu.Unlock()
 
 	tmdbKey := getTmdbKey()
-	moviesHTML := httpGetText("https://uindex.org/search.php?c=1")
-	tvHTML := httpGetText("https://uindex.org/search.php?c=2")
+	// Request highest-seeded (trending) first; fall back to plain category page if empty
+	moviesHTML := httpGetText("https://uindex.org/search.php?c=1&sort=seeders&order=desc")
+	if moviesHTML == "" || len(parseTitlesFromHTML(moviesHTML)) == 0 {
+		moviesHTML = httpGetText("https://uindex.org/search.php?c=1")
+	}
+	tvHTML := httpGetText("https://uindex.org/search.php?c=2&sort=seeders&order=desc")
+	if tvHTML == "" || len(parseTitlesFromHTML(tvHTML)) == 0 {
+		tvHTML = httpGetText("https://uindex.org/search.php?c=2")
+	}
 	var homeHTML string
 	if moviesHTML == "" || tvHTML == "" {
 		homeHTML = httpGetText("https://uindex.org/")
@@ -152,12 +165,12 @@ func getTrending(force bool) TrendingPayload {
 	}
 
 	dMovies := deduplicateEntries(movieCands)
-	if len(dMovies) > 10 {
-		dMovies = dMovies[:10]
+	if len(dMovies) > 30 {
+		dMovies = dMovies[:30]
 	}
 	dSeries := deduplicateEntries(seriesCands)
-	if len(dSeries) > 10 {
-		dSeries = dSeries[:10]
+	if len(dSeries) > 30 {
+		dSeries = dSeries[:30]
 	}
 
 	movies := make([]TrendingItem, 0, len(dMovies))
@@ -182,7 +195,24 @@ func getTrending(force bool) TrendingPayload {
 		trendingLastMs = time.Now().UnixMilli()
 		trendingMu.Unlock()
 	}
-	return payload
+	return slicePayload(payload, limit)
+}
+
+func slicePayload(p TrendingPayload, limit int) TrendingPayload {
+	m := p.Movies
+	if len(m) > limit {
+		m = m[:limit]
+	}
+	s := p.Series
+	if len(s) > limit {
+		s = s[:limit]
+	}
+	return TrendingPayload{
+		UpdatedAt:   p.UpdatedAt,
+		TmdbEnabled: p.TmdbEnabled,
+		Movies:      m,
+		Series:      s,
+	}
 }
 
 func parseTitlesFromHTML(body string) []string {

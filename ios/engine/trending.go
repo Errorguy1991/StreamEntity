@@ -435,6 +435,7 @@ func fetchImdbSuggestionItem(e parsedEntry) *TrendingItem {
 	}
 	var res struct {
 		D []struct {
+			ID  string `json:"id"`
 			L   string `json:"l"`
 			QID string `json:"qid"`
 			Y   int    `json:"y"`
@@ -484,12 +485,42 @@ func fetchImdbSuggestionItem(e parsedEntry) *TrendingItem {
 	if chosen.S != "" {
 		ov = "Starring: " + chosen.S
 	}
+	rating := 0.0
+	rel := yr
+	// Enrich with IMDb rating, release date, and synopsis via public Cinemeta API
+	if strings.HasPrefix(chosen.ID, "tt") {
+		cType := "movie"
+		if e.mediaType == "series" {
+			cType = "series"
+		}
+		if cBody := httpGetText(fmt.Sprintf("https://v3-cinemeta.strem.io/meta/%s/%s.json", cType, chosen.ID)); cBody != "" {
+			var cRes struct {
+				Meta struct {
+					ImdbRating  string `json:"imdbRating"`
+					Released    string `json:"released"`
+					Description string `json:"description"`
+				} `json:"meta"`
+			}
+			if err := json.Unmarshal([]byte(cBody), &cRes); err == nil {
+				if rVal, err := strconv.ParseFloat(strings.TrimSpace(cRes.Meta.ImdbRating), 64); err == nil && rVal > 0 {
+					rating = rVal
+				}
+				if len(cRes.Meta.Released) >= 10 {
+					rel = cRes.Meta.Released[:10]
+				}
+				if strings.TrimSpace(cRes.Meta.Description) != "" {
+					ov = strings.TrimSpace(cRes.Meta.Description)
+				}
+			}
+		}
+	}
 	return &TrendingItem{
 		Title:       title,
 		Year:        yr,
 		Type:        e.mediaType,
 		PosterURL:   poster,
-		ReleaseDate: yr,
+		ReleaseDate: rel,
+		Rating:      rating,
 		Overview:    ov,
 	}
 }

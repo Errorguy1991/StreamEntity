@@ -115,7 +115,7 @@
     background:transparent;
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     min-height:100%;
-    zoom:.8; /* whole site rendered 20% zoomed out on desktop */
+    zoom:1;
     position:relative;
     overflow-x: hidden !important;
     max-width: 100vw !important;
@@ -1267,7 +1267,7 @@
     background: rgba(56, 239, 125, 0.14);
     border: 1.5px solid #38ef7d;
     box-shadow: 0 0 12px rgba(56, 239, 125, 0.28);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: left 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
     z-index: 0;
   }
@@ -6661,10 +6661,8 @@
     if (!topLayerNavPill || !topLayerRing) return;
     var activeBtn = topLayerNavPill.querySelector('.top-layer-btn[data-layer="' + activeLayer + '"]');
     if (!activeBtn) return;
-    var pillRect = topLayerNavPill.getBoundingClientRect();
-    var btnRect = activeBtn.getBoundingClientRect();
-    topLayerRing.style.width = btnRect.width + "px";
-    topLayerRing.style.transform = "translateX(" + (btnRect.left - pillRect.left - 3) + "px)";
+    topLayerRing.style.width = activeBtn.offsetWidth + "px";
+    topLayerRing.style.left = activeBtn.offsetLeft + "px";
   }
 
   function switchLayer(name) {

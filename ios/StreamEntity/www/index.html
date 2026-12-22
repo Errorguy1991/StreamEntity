@@ -123,10 +123,10 @@
     overscroll-behavior-x: none !important;
     touch-action: pan-y !important;
   }
-  .player-container.native-streaming {
+  html.native-android .player-container.native-streaming {
     background: transparent !important;
   }
-  .player-container.native-streaming video {
+  html.native-android .player-container.native-streaming video {
     display: none !important;
   }
   html.native-android,
@@ -4324,9 +4324,16 @@
     setNowPlaying(currentTitle, t && t.name ? extractDetails(t.name) : "Connecting to stream…", false);
 
     $("emptyPlayerState").style.display = "none";
-    container.classList.add("has-media", "native-streaming");
+    container.classList.add("has-media");
     var card = $("playerCard");
-    if (card) card.classList.add("has-media", "native-streaming");
+    if (card) card.classList.add("has-media");
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.playMedia === "function") {
+      container.classList.add("native-streaming");
+      if (card) card.classList.add("native-streaming");
+    } else {
+      container.classList.remove("native-streaming");
+      if (card) card.classList.remove("native-streaming");
+    }
     container.classList.remove("paused", "user-paused");
     $("iconPlay").classList.add("hidden");
     $("iconPause").classList.remove("hidden");

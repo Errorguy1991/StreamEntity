@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -13,7 +13,7 @@
     --stroke:rgba(255,255,255,.10); --stroke-soft:rgba(255,255,255,.07);
     --text:#f5f5f7; --text-2:#a1a1a6; --text-3:#6e6e73;
     --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a; --purple:#bf5af2;
-    --header-bg:rgba(10,10,12,.72);
+    --header-bg:rgba(10,10,13,.93);
     --seg-active-bg:#f5f5f7; --seg-active-color:#111214;
     --cta-bg:#ffffff; --cta-color:#111214;
     --fill-strong:#ffffff; --on-strong:#111214;
@@ -30,7 +30,7 @@
     --panel-solid:#ffffff;
     --stroke:rgba(16,24,40,.13); --stroke-soft:rgba(16,24,40,.08);
     --text:#1c1e21; --text-2:#5b6068; --text-3:#8a8f98;
-    --header-bg:rgba(243,244,246,.8);
+    --header-bg:rgba(238,240,244,.94);
     --seg-active-bg:#111214; --seg-active-color:#ffffff;
     --cta-bg:#111214; --cta-color:#ffffff;
     --fill-strong:#1c1e21; --on-strong:#ffffff;
@@ -106,7 +106,7 @@
     z-index:0;
   }
   html {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     max-width: 100vw !important;
     width: 100% !important;
   }
@@ -115,9 +115,9 @@
     background:transparent;
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     min-height:100%;
-    zoom:1;
+    zoom:1; /* full width on iPad/mobile/desktop */
     position:relative;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     max-width: 100vw !important;
     width: 100% !important;
     overscroll-behavior-x: none !important;
@@ -136,6 +136,17 @@
     background-image: none !important;
     zoom: 1 !important;
   }
+  html.native-android .app-header,
+  html.native-android .apple-glass-pill,
+  html.native-android .apple-circle-glass-btn,
+  html.native-android .apple-orbit-glass-btn,
+  html.native-android .apple-center-lens-btn,
+  html.native-android .gesture-hud-pill,
+  html.native-android .theme-toggle-btn,
+  html.native-android .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
   html.native-android .app-header {
     padding: 2px 12px 4px !important;
     padding-top: 2px !important;
@@ -151,6 +162,7 @@
   html.native-android::before {
     display: none !important;
   }
+  html.native-android #pageStream,
   html.native-android .player-card,
   html.native-android .player-container,
   html.native-android #playerCard,
@@ -162,7 +174,7 @@
     overflow: hidden !important;
   }
   html.native-android .player-container {
-    box-shadow: 0 0 0 24px #0D0D11 !important;
+    box-shadow: none !important;
   }
   html.native-android .player-hud {
     border-radius: 18px !important;
@@ -198,6 +210,24 @@
   }
   html.native-android.fullscreen-mode body {
     overflow: hidden !important;
+  }
+  html.native-android.fullscreen-mode .app-header,
+  html.native-android.fullscreen-mode .main-content > *:not(#pageStream):not(.workspace-layout),
+  html.native-android.fullscreen-mode #pageStream > *:not(.workspace-layout),
+  html.native-android.fullscreen-mode .workspace-layout > *:not(.player-column),
+  html.native-android.fullscreen-mode .player-column > *:not(.player-card) {
+    display: none !important;
+  }
+  html.native-android.fullscreen-mode .main-content,
+  html.native-android.fullscreen-mode #pageStream,
+  html.native-android.fullscreen-mode .workspace-layout,
+  html.native-android.fullscreen-mode .player-column {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100vw !important;
+    width: 100vw !important;
+    height: 100vh !important;
   }
   html.native-android.fullscreen-mode .player-card,
   html.native-android.fullscreen-mode .player-container,
@@ -244,6 +274,12 @@
     display: none !important;
   }
   .main-layout{position:relative;z-index:1}
+  *, button, a, [role="button"] { -webkit-tap-highlight-color: transparent !important; }
+  button:focus:not(:focus-visible),
+  .apple-center-lens-btn:focus:not(:focus-visible),
+  .apple-orbit-glass-btn:focus:not(:focus-visible),
+  .apple-circle-glass-btn:focus:not(:focus-visible),
+  .tool-icon-btn:focus:not(:focus-visible) { outline: none !important; }
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
   .hidden{display:none !important}
 
@@ -349,18 +385,20 @@
     padding:8px 10px;color:var(--text);
   }
   .header-left{display:flex;align-items:center;gap:14px;min-width:0}
-  .stream-entity-logo{display:flex;align-items:center;gap:10px}
+  .stream-entity-logo{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+  .stream-entity-logo:active{opacity:.78;transform:scale(.98)}
   .logo-wordmark{display:flex;flex-direction:column;line-height:1.02}
   .logo-stream{font-size:15.6px;font-weight:800;letter-spacing:.22em}
   .logo-entity{font-size:15.6px;font-weight:300;letter-spacing:.34em;color:var(--text-2)}
   .brand-divider{width:1px;height:26px;background:var(--stroke)}
   .brand-subtitle{font-size:13px;color:var(--text-2);white-space:nowrap}
-  .telemetry-cluster{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .telemetry-cluster{display:flex;align-items:center;gap:5px;flex-wrap:nowrap !important;width:100%;overflow:hidden}
   .telemetry-pill{
-    display:inline-flex;align-items:center;gap:7px;
-    padding:7px 13px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 9px;border-radius:999px;
     background:var(--panel);border:1px solid var(--stroke-soft);
-    font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+    font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+    flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
   }
   .telemetry-pill.download{color:#7dd3a8}
   .telemetry-pill.upload{color:#8ec5f5}
@@ -372,8 +410,11 @@
     background:var(--panel);border:1px solid var(--stroke-soft);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   }
-  .view-btn{padding:6px 16px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-2);min-height:32px}
+  .view-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-2);min-height:32px;white-space:nowrap;flex:0 0 auto}
+  .view-btn svg{width:14px;height:14px;flex-shrink:0}
   .view-btn.active{background:var(--seg-active-bg);color:var(--seg-active-color)}
+  .server-test-btn svg{width:14px;height:14px;flex-shrink:0}
+  .server-test-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 
   /* ================= Layout ================= */
   .main-content{max-width:1560px;margin:0 auto;padding:20px 26px 44px;display:flex;flex-direction:column;gap:18px}
@@ -405,9 +446,9 @@
   .workspace-layout.view-swarm .player-column{display:none}
   .workspace-layout.view-cinema .swarm-card{display:none !important}
   #pageStream.cinema-only .torrents-overview-card,
-  #pageStream.cinema-only .active-streams-card,
   #pageStream.cinema-only .swarm-drawer-card,
-  #pageStream.cinema-only .donate-card{display:none !important}
+  #pageStream.cinema-only .donate-card,
+  #pageStream.swarm-only .donate-card{display:none !important}
 
   /* Player column: player + now-streaming panel */
   .player-column{display:flex;flex-direction:column;gap:18px;min-width:0;min-height:0}
@@ -496,6 +537,35 @@
   }
 
   /* ================= Player ================= */
+  .player-tools-pill{display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;flex-wrap:nowrap;gap:4px !important;padding:3px 4px !important}
+  .player-tools-scroll{display:inline-flex;align-items:center;gap:4px !important;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-wrap:nowrap}
+  .player-tools-scroll::-webkit-scrollbar{display:none}
+  .player-tools-scroll > .tool-icon-btn,
+  .player-extra-tools > .tool-icon-btn,
+  #btnExpandTools{
+    flex:0 0 32px !important;
+    width:32px !important;
+    height:32px !important;
+    min-width:32px !important;
+    max-width:32px !important;
+    min-height:32px !important;
+    padding:0 !important;
+    box-sizing:border-box !important;
+  }
+  .player-extra-tools{display:inline-flex;align-items:center;gap:4px !important;flex:0 0 auto !important}
+  .player-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;width:100%;min-width:0}
+  .player-top-right{flex:0 0 auto;display:flex;align-items:center;margin-left:2px}
+  .player-volume-capsule{flex:0 0 auto;width:38px !important;height:38px !important;min-width:38px !important;padding:0 !important;justify-content:center !important;border-radius:999px !important;gap:0 !important}
+  .player-volume-capsule .volume-slider-track,
+  .player-volume-capsule .audio-state{display:none !important}
+  .player-extra-tools{display:inline-flex;align-items:center;gap:2px}
+  .player-extra-tools.collapsed{display:none !important}
+  .tool-icon-btn.active-tool{background:rgba(10,132,255,.32) !important;color:#fff !important;border-radius:999px}
+  .tool-speed-label{font-size:11px;font-weight:800;letter-spacing:-.02em;padding:0 4px}
+  .hud-lock-overlay{position:absolute;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:flex-start;padding:18px;pointer-events:auto}
+  .hud-lock-overlay.hidden{display:none !important}
+  .gesture-hud-pill{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10060;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(16,16,22,.88);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;letter-spacing:.01em;pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+  .gesture-hud-pill.hidden{display:none !important}
   .player-card{background:#000;border:1px solid var(--stroke-soft);border-radius:var(--radius);overflow:hidden}
   .player-container{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
   .player-container video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -560,7 +630,7 @@
     display:flex;align-items:center;justify-content:space-between;gap:12px;
     margin-top:calc(1% + 4px);
   }
-  .player-top-left{display:flex;align-items:center;gap:10px}
+  .player-top-left{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;overflow:hidden}
   .apple-circle-glass-btn{
     width:34px !important;height:34px !important;
     min-width:34px !important;min-height:34px !important;
@@ -604,18 +674,21 @@
   }
   .apple-orbit-glass-btn:active,.apple-center-lens-btn:active{transform:scale(.94)}
   .player-bottom-stage{display:flex;flex-direction:column;gap:8px}
-  .player-info-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
-  .player-meta-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .player-info-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-width:0;width:100%;overflow:hidden}
+  .player-info-row > div:first-child,
+  .player-title-cluster{flex:1 1 0%;min-width:0;overflow:hidden}
+  .player-meta-badges{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;margin-bottom:6px}
   .meta-badge{
     font-size:10px;font-weight:700;letter-spacing:.09em;padding:3px 8px;border-radius:5px;
-    background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.14);white-space:nowrap;
   }
   .meta-badge.priority{background:#fff;color:#111}
-  .player-main-title{font-size:19px;font-weight:700;line-height:1.2;color:#ffffff}
-  .player-file-subtext{display:block;font-size:12px;color:rgba(255,255,255,.65);margin-top:3px;font-family:var(--mono);word-break:break-all}
+  .player-main-title{font-size:18px;font-weight:700;line-height:1.2;color:#ffffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .player-file-subtext{display:block;font-size:12px;color:rgba(255,255,255,.65);margin-top:3px;font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .player-status-tag{
-    flex:none;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
-    padding:5px 11px;border-radius:999px;background:rgba(48,209,88,.18);color:#5be584;border:1px solid rgba(48,209,88,.3);
+    flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px;background:rgba(48,209,88,.18);color:#5be584;border:1px solid rgba(48,209,88,.3);
   }
   .player-status-tag.idle{background:rgba(255,255,255,.1);color:var(--text-2);border-color:var(--stroke-soft)}
   .player-scrubber-track{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.25);cursor:pointer}
@@ -1026,30 +1099,36 @@
       display:none !important;
     }
     .player-volume-capsule.expanded{
-      padding:2px 8px 2px 4px !important;
-      gap:6px !important;
+      padding:0 !important;
+      gap:0 !important;
     }
-    .player-volume-capsule.expanded .volume-slider-track{
-      display:block !important;
-      width:54px !important;
-    }
+    .player-volume-capsule.expanded .volume-slider-track,
     .player-volume-capsule.expanded .audio-state{
-      display:inline-block !important;
-      font-size:11px !important;
+      display:none !important;
     }
+    .telemetry-cluster{flex-wrap:nowrap !important;gap:4px !important;width:100% !important;overflow:hidden !important}
+    .telemetry-pill{padding:4px 7px !important;font-size:10.5px !important;gap:4px !important}
+    .header-right{flex-wrap:nowrap !important;width:100% !important;justify-content:space-between !important;gap:5px !important;overflow:hidden !important}
+    .now-playing-panel{flex-wrap:nowrap !important;gap:8px !important}
+    .now-playing-left{flex:1 1 0% !important;min-width:0 !important;overflow:hidden !important}
+    .now-playing-title,.now-playing-meta{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
     .main-layout, .workspace-layout, .player-column, .player-card, .swarm-card{
       max-width:100% !important;
-      overflow-x:hidden !important;
+      overflow-x:clip !important;
     }
     .app-header{
       position:sticky !important;top:0 !important;z-index:100 !important;
       padding:16px 14px 10px !important;
       gap:8px;
       background:var(--header-bg) !important;
-      backdrop-filter:blur(24px) saturate(1.6);
-      -webkit-backdrop-filter:blur(24px) saturate(1.6);
+      backdrop-filter:blur(32px) saturate(1.8);
+      -webkit-backdrop-filter:blur(32px) saturate(1.8);
       border-bottom:1px solid var(--stroke-soft) !important;
-      box-shadow:0 4px 16px rgba(0,0,0,0.45);
+      box-shadow:0 6px 20px rgba(0,0,0,0.55);
+    }
+    html[data-theme="light"] .app-header{
+      border-bottom:1px solid rgba(16,24,40,0.12) !important;
+      box-shadow:0 4px 16px rgba(16,24,40,0.08);
     }
     html.native-android .app-header{
       padding:2px 10px 4px !important;
@@ -1238,7 +1317,14 @@
     }
     html[data-theme="dark"] .swarm-card:not(.is-idle) .i-thick{animation:none;background-color:#0a84ff}
   }
-  /* ---------- iOS/iPadOS 3-Page Architecture & Top Layer Pill Switcher ---------- */
+  /* Android TV / D-pad keyboard focus ring (invisible on touch taps) */
+  :focus-visible {
+    outline: 2.5px solid #4fc3f7 !important;
+    outline-offset: 2px !important;
+    border-radius: 8px;
+  }
+
+  /* ---------- 3-Page Architecture & Top Ring-Style Pill Switcher (matches iPad UI, no bottom navbar) ---------- */
   .app-layer-page { width: 100%; display: flex; flex-direction: column; gap: 18px; }
   .app-layer-page.hidden { display: none !important; }
 
@@ -1298,10 +1384,27 @@
   .top-layer-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
   .top-layer-btn.active { color: #ffffff; }
   html[data-theme="light"] .top-layer-btn.active { color: #111827; }
-  @media (max-width: 720px) {
-    .top-layer-btn span { display: none; }
-    .top-layer-btn { padding: 0 9px; }
+  .header-top-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
   }
+  @media (max-width: 720px) {
+    .header-left { width: 100%; justify-content: space-between; }
+    .top-layer-btn { padding: 0 10px; flex: 0 0 auto !important; min-width: 34px; }
+    .top-layer-nav { flex: 0 0 auto !important; }
+    .view-switcher { flex: 0 0 auto !important; }
+    .view-btn { padding: 0 10px !important; min-width: 34px; min-height: 28px; font-size: 11.5px; }
+    .header-right { justify-content: space-between !important; width: 100% !important; gap: 6px !important; flex-wrap: nowrap !important; overflow: hidden; }
+  }
+  html.compact-layers .top-layer-btn span { display: none !important; }
+  html.compact-layers .top-layer-btn { padding: 0 9px !important; min-width: 32px !important; }
+  html.compact-views .view-btn span { display: none !important; }
+  html.compact-views .view-btn { padding: 0 9px !important; min-width: 32px !important; }
+  html.compact-server .server-btn-label { display: none !important; }
+  html.compact-server .server-test-btn { padding: 0 10px !important; min-width: 34px !important; min-height: 30px !important; }
 
   /* ---------- Trending Page (Page 2) ---------- */
   .trending-header-card {
@@ -1314,6 +1417,7 @@
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+    margin-bottom: 14px;
   }
   .trending-filter-row {
     display: inline-flex;
@@ -1340,7 +1444,6 @@
     align-items: center;
     justify-content: center;
   }
-  .trending-filter-btn.active { background: var(--cta-bg, #fff); color: var(--cta-color, #000); }
   #btnRefreshTrending {
     height: 40px !important;
     padding: 0 16px !important;
@@ -1352,21 +1455,25 @@
     font-weight: 700 !important;
     box-sizing: border-box !important;
   }
+  .trending-filter-btn.active {
+    background: var(--cta-bg, #fff);
+    color: var(--cta-color, #000);
+  }
   .trending-section-title {
     font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text);
-    margin: 4px 2px 10px;
+    margin: 16px 2px 10px;
     display: flex;
     align-items: center;
     gap: 8px;
   }
   .trending-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 12px;
   }
   .trending-card {
     background: var(--panel-solid);
@@ -1386,7 +1493,12 @@
     justify-content: center;
     overflow: hidden;
   }
-  .trending-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .trending-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
   .trending-rank-badge {
     position: absolute;
     top: 8px;
@@ -1410,13 +1522,66 @@
     padding: 3px 7px;
     border-radius: 999px;
   }
-  .trending-card-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .trending-title { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .trending-date { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-  .trending-overview { font-size: 11px; color: var(--text-2); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
-  .trending-empty { background: var(--panel-solid); border: 1px dashed var(--stroke-soft); border-radius: 16px; padding: 28px 18px; text-align: center; color: var(--text-2); font-size: 13px; }
-  .settings-page-wrap { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; width: 100%; }
-  .settings-page-title { font-size: 20px; font-weight: 800; color: var(--text); margin: 2px 4px 4px; display: flex; align-items: center; gap: 8px; }
+  .trending-card-body {
+    padding: 10px 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+  .trending-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .trending-date {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .trending-overview {
+    font-size: 11px;
+    color: var(--text-2);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .trending-empty {
+    background: var(--panel-solid);
+    border: 1px dashed var(--stroke-soft);
+    border-radius: 16px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+
+  /* ---------- Settings Page (Page 3) ---------- */
+  .settings-page-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .settings-page-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 2px 4px 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 </style>
 </head>
 <body class="apple-dark">
@@ -1424,7 +1589,7 @@
   <!-- Apple Minimal Navigation Bar -->
   <header class="app-header">
     <div class="header-left">
-      <div class="stream-entity-logo" title="StreamEntity">
+      <div class="stream-entity-logo" id="btnAboutLogo" role="button" tabindex="0" title="About StreamEntity" aria-label="About StreamEntity">
         <svg class="logo-bars-svg" viewBox="0 0 100 68" width="41" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect x="0" y="4" width="34" height="10" rx="5" fill="#FFFFFF" />
           <rect x="0" y="28" width="96" height="10" rx="5" fill="#FFFFFF" />
@@ -1437,6 +1602,27 @@
       </div>
       <div class="brand-divider"></div>
       <span class="brand-subtitle">Sequential Streaming Engine</span>
+
+      <!-- Share & Dark/Light Theme buttons moved UP to top row -->
+      <div class="header-top-actions">
+        <button type="button" id="btnConnectIpad" class="theme-toggle-btn connect-device-btn" title="Share StreamEntity via QR Code" aria-label="Share">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <span class="device-btn-text">Share</span>
+        </button>
+
+        <button type="button" id="themeToggle" class="theme-toggle-btn" aria-pressed="true" aria-label="Switch to light mode" title="Switch to light mode">
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.81z"/>
+          </svg>
+          <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div class="telemetry-cluster">
@@ -1459,32 +1645,7 @@
     </div>
 
     <div class="header-right">
-      <div class="view-switcher apple-glass-pill" role="group" aria-label="View mode">
-        <button class="view-btn active" data-view="split">Split</button>
-        <button class="view-btn" data-view="cinema">Cinema</button>
-        <button class="view-btn" data-view="swarm">Swarm</button>
-      </div>
-      <!-- Share / QR Code Button -->
-      <button type="button" id="btnConnectIpad" class="theme-toggle-btn connect-device-btn" title="Share StreamEntity via QR Code" aria-label="Share">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
-          <polyline points="16 6 12 2 8 6"/>
-          <line x1="12" y1="2" x2="12" y2="15"/>
-        </svg>
-        <span class="device-btn-text">Share</span>
-      </button>
-
-      <!-- Separate dark / light mode toggle, same pill style, in 1 row with others -->
-      <button type="button" id="themeToggle" class="theme-toggle-btn" aria-pressed="true" aria-label="Switch to light mode" title="Switch to light mode">
-        <svg id="themeIconSun" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-          <path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.81z"/>
-        </svg>
-        <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-          <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
-        </svg>
-      </button>
-
-      <!-- Top Layer Switcher Pill (right side of light/dark toggle, aligned in the same row) -->
+      <!-- Top Layer Switcher Pill moved LEFT -->
       <nav id="topLayerNavPill" class="top-layer-nav apple-glass-pill" aria-label="App pages">
         <div id="topLayerRing" class="top-layer-ring" aria-hidden="true"></div>
         <button type="button" class="top-layer-btn active" data-layer="stream" title="Stream">
@@ -1500,6 +1661,20 @@
           <span>Settings</span>
         </button>
       </nav>
+      <div class="view-switcher apple-glass-pill" role="group" aria-label="View mode">
+        <button class="view-btn active" data-view="split" title="Split View" aria-label="Split View">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>Split</span>
+        </button>
+        <button class="view-btn" data-view="cinema" title="Cinema View" aria-label="Cinema View">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+          <span>Cinema</span>
+        </button>
+        <button class="view-btn" data-view="swarm" title="Swarm View" aria-label="Swarm View">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="6.7" y1="7.2" x2="10.1" y2="10.5"/><line x1="17.3" y1="7.2" x2="13.9" y2="10.5"/><line x1="6.7" y1="16.8" x2="10.1" y2="13.5"/><line x1="17.3" y1="16.8" x2="13.9" y2="13.5"/></svg>
+          <span>Swarm</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -1554,8 +1729,14 @@
         </div>
       </div>
       <div class="server-action-cluster">
-        <button type="button" id="btnTestServer" class="server-test-btn">Test connection</button>
-        <button type="button" id="btnConfigureServer" class="server-test-btn server-config-btn">⚙ Cloud / Server</button>
+        <button type="button" id="btnTestServer" class="server-test-btn" title="Test connection" aria-label="Test connection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span class="server-btn-label">Test connection</span>
+        </button>
+        <button type="button" id="btnConfigureServer" class="server-test-btn server-config-btn" title="Cloud / Server" aria-label="Cloud / Server">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span class="server-btn-label">Cloud / Server</span>
+        </button>
       </div>
     </section>
 
@@ -1617,21 +1798,10 @@
                 </button>
 
                 <div class="apple-glass-pill player-tools-pill">
-                  <button id="playerPipBtn" class="tool-icon-btn" title="Picture in Picture" aria-label="Picture in Picture">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="2" y="4" width="20" height="16" rx="2.5"/>
-                      <rect x="12" y="11" width="8" height="6" rx="1.5" fill="currentColor" fill-opacity="0.35"/>
-                    </svg>
-                  </button>
+                  <div class="player-tools-scroll">
                   <button id="playerFullscreenBtn" class="tool-icon-btn" title="Fullscreen" aria-label="Fullscreen">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-                    </svg>
-                  </button>
-                  <button id="btnCopyStream" class="tool-icon-btn" title="Copy Stream URL (VLC/MPV/Infuse)" aria-label="Copy Stream URL">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                     </svg>
                   </button>
                   <button id="btnAudioTrack" class="tool-icon-btn" title="Audio track" aria-label="Audio track" aria-haspopup="true">
@@ -1646,15 +1816,68 @@
                       <path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1z"/>
                     </svg>
                   </button>
-                  <button id="btnOpenVlc" class="tool-icon-btn btn-vlc-tool" title="Open in VLC Media Player" aria-label="Open in VLC">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                      <!-- Authentic VLC Cone: Orange tip -> White stripe -> Orange body -> White stripe -> Orange base -->
-                      <path d="M12 2c-.4 0-.8.3-.9.7l-1.3 3.6h4.4L12.9 2.7c-.1-.4-.5-.7-.9-.7z" fill="#ff7900"/>
-                      <path d="M9.5 6.8l-1.3 3.6h7.6l-1.3-3.6H9.5z" fill="#ffffff"/>
-                      <path d="M7.9 10.9l-1.3 3.6h10.8l-1.3-3.6H7.9z" fill="#ff7900"/>
-                      <path d="M6.3 15h11.4l1.1 3H5.2l1.1-3z" fill="#ffffff"/>
-                      <rect x="3.5" y="18.5" width="17" height="2.5" rx="1.2" fill="#e06300"/>
+                  <button id="btnResizeMode" class="tool-icon-btn" title="Aspect Ratio (Fit / Zoom / Stretch / Original)" aria-label="Aspect Ratio">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2"/>
+                      <polyline points="8 9 6 9 6 11"/>
+                      <polyline points="16 15 18 15 18 13"/>
                     </svg>
+                  </button>
+                  <span id="playerExtraTools" class="player-extra-tools collapsed">
+                    <button id="btnSpeed" class="tool-icon-btn" title="Playback Speed (1X)" aria-label="Speed"><span class="tool-speed-label" id="speedLabel">1X</span></button>
+                    <button id="btnEqualizer" class="tool-icon-btn" title="Equalizer" aria-label="Equalizer">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="4" x2="6" y2="20"/><circle cx="6" cy="14" r="2" fill="currentColor"/><line x1="12" y1="4" x2="12" y2="20"/><circle cx="12" cy="9" r="2" fill="currentColor"/><line x1="18" y1="4" x2="18" y2="20"/><circle cx="18" cy="15" r="2" fill="currentColor"/></svg>
+                    </button>
+                    <button id="btnScreenshot" class="tool-icon-btn" title="Screenshot" aria-label="Screenshot">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </button>
+                    <button id="btnBgPlay" class="tool-icon-btn active-tool" title="Background Play" aria-label="Background Play">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                    </button>
+                    <button id="btnRotateScreen" class="tool-icon-btn" title="Screen Rotation" aria-label="Screen Rotation">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-25 12 12)"/><path d="M19 6a8 8 0 0 1 2 5"/><path d="M5 18a8 8 0 0 1-2-5"/></svg>
+                    </button>
+                    <button id="btnLoop" class="tool-icon-btn" title="Loop Video" aria-label="Loop">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    </button>
+                    <button id="btnMuteTool" class="tool-icon-btn" title="Mute" aria-label="Mute">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                    </button>
+                    <button id="btnSleepTimer" class="tool-icon-btn" title="Sleep Timer" aria-label="Sleep Timer">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+                    </button>
+                    <button id="btnAbRepeat" class="tool-icon-btn" title="A-B Repeat" aria-label="A-B Repeat"><span class="tool-speed-label" id="abLabel">A-B</span></button>
+                    <button id="btnNightMode" class="tool-icon-btn" title="Night Mode" aria-label="Night Mode">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button id="btnLockHud" class="tool-icon-btn" title="Lock Controls" aria-label="Lock Controls">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </button>
+                    <button id="playerPipBtn" class="tool-icon-btn" title="Picture in Picture" aria-label="Picture in Picture">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+                        <rect x="12" y="11" width="8" height="6" rx="1.5" fill="currentColor" fill-opacity="0.35"/>
+                      </svg>
+                    </button>
+                    <button id="btnCopyStream" class="tool-icon-btn" title="Copy Stream URL (VLC/MPV/Infuse)" aria-label="Copy Stream URL">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                      </svg>
+                    </button>
+                    <button id="btnOpenVlc" class="tool-icon-btn btn-vlc-tool" title="Open in VLC Media Player" aria-label="Open in VLC">
+                      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M12 2c-.4 0-.8.3-.9.7l-1.3 3.6h4.4L12.9 2.7c-.1-.4-.5-.7-.9-.7z" fill="#ff7900"/>
+                        <path d="M9.5 6.8l-1.3 3.6h7.6l-1.3-3.6H9.5z" fill="#ffffff"/>
+                        <path d="M7.9 10.9l-1.3 3.6h10.8l-1.3-3.6H7.9z" fill="#ff7900"/>
+                        <path d="M6.3 15h11.4l1.1 3H5.2l1.1-3z" fill="#ffffff"/>
+                        <rect x="3.5" y="18.5" width="17" height="2.5" rx="1.2" fill="#e06300"/>
+                      </svg>
+                    </button>
+                  </span>
+                  </div>
+                  <button id="btnExpandTools" class="tool-icon-btn" title="More / Fewer Player Tools" aria-label="Toggle More Tools">
+                    <svg id="expandToolsChevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                   </button>
                 </div>
               </div>
@@ -1733,6 +1956,16 @@
             </div>
 
           </div>
+
+          <!-- Lock Screen Overlay (tapped to unlock controls) -->
+          <div id="hudLockOverlay" class="hud-lock-overlay hidden">
+            <button id="btnUnlockHud" class="apple-circle-glass-btn" title="Unlock Controls" aria-label="Unlock Controls">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            </button>
+          </div>
+
+          <!-- Swipe Gesture Indicator (Brightness / Volume) -->
+          <div id="gestureHudPill" class="gesture-hud-pill hidden"></div>
 
           <!-- Audio / subtitle track menu (filled from the video's real tracks) -->
           <div id="trackMenu" class="track-menu hidden" role="menu"></div>
@@ -2098,7 +2331,7 @@
         <div id="trendingMoviesGrid" class="trending-grid"></div>
       </div>
 
-      <div id="trendingSeriesBlock" class="hidden">
+      <div id="trendingSeriesBlock" class="hidden" style="margin-top:18px;">
         <div class="trending-section-title">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>
           <span id="trendingSeriesTitle">Top 10 Trending Series</span>
@@ -2110,8 +2343,9 @@
     <!-- ===================== PAGE 3: SETTINGS ===================== -->
     <div id="pageSettings" class="app-layer-page hidden">
       <div class="settings-page-wrap">
-        <h2 class="settings-page-title">Settings</h2>
+        <h2 class="settings-page-title">⚙️ Settings</h2>
 
+        <!-- 1. Resolution / Quality Card -->
         <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Video Quality</span>
@@ -2128,6 +2362,7 @@
           </div>
         </div>
 
+        <!-- 2. Audio Card -->
         <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Audio Track</span>
@@ -2142,6 +2377,7 @@
           </div>
         </div>
 
+        <!-- 3. Active Stream Telemetry Card -->
         <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
           <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Active Stream Info</span>
           <div class="settings-readout-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
@@ -2160,15 +2396,16 @@
           </div>
         </div>
 
-        <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Subtitles</span>
-          <div class="sub-search-row" style="display:flex;gap:8px;">
-            <input type="text" id="subSearchInput" class="sub-search-input" placeholder="Search OpenSubtitles (e.g. Big Buck Bunny)..." style="flex:1;padding:9px 14px;background:rgba(0,0,0,0.35);border:1px solid var(--stroke);border-radius:10px;color:#fff;font-size:12px;outline:none;">
-            <button type="button" id="btnSearchSubtitles" class="sub-search-btn" style="padding:9px 16px;background:#fff;color:#000;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;">Search</button>
+        <!-- 4. Subtitles Card -->
+        <div class="settings-modal-card" id="subtitlesSettingsCard" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Subtitles</span>
+            <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Search OpenSubtitles or upload .SRT / .VTT</span>
           </div>
-          <div id="subtitlesResultList" style="margin-top:4px;"></div>
+          <button type="button" id="btnOpenSubtitlesFromSettings" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">Open</button>
         </div>
 
+        <!-- 5. TMDB Metadata Key Card (Optional, enriches Trending page posters & details) -->
         <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">TMDB API Key (Optional)</span>
@@ -2181,6 +2418,7 @@
           </div>
         </div>
 
+        <!-- 6. Server / Cloud Config Card -->
         <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Cloud / Server</span>
@@ -2189,12 +2427,15 @@
           <button type="button" id="btnOpenServerFromSettings" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">Configure</button>
         </div>
 
+        <!-- 7. Guided Tour Card -->
         <div class="settings-modal-card" style="background:var(--panel-solid);border:1px solid var(--stroke-soft);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;display:block;">Guided Tour</span>
             <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:2px;">Learn key features and button controls</span>
           </div>
-          <button type="button" id="btnRetakeTour" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">▶ Start Tour</button>
+          <button type="button" id="btnRetakeTour" class="now-playing-btn highlight" style="padding:8px 16px;font-size:12px;border-radius:999px;cursor:pointer;">
+            ▶ Start Tour
+          </button>
         </div>
       </div>
     </div><!-- /#pageSettings -->
@@ -2205,15 +2446,15 @@
     <span id="toastMessage">Notification</span>
   </div>
 
-  <!-- iPad / Mobile QR Connection Modal -->
+  <!-- Share / QR Connection Modal -->
   <div id="ipadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ipadModalTitle">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-cluster">
-          <span class="modal-icon">📱</span>
+          <span class="modal-icon">🔗</span>
           <div>
-            <h3 id="ipadModalTitle" class="modal-title">Stream on iPad or Phone</h3>
-            <p class="modal-subtitle">Scan with your camera to open instantly</p>
+            <h3 id="ipadModalTitle" class="modal-title">Share StreamEntity</h3>
+            <p class="modal-subtitle">Scan with your camera to open on another device</p>
           </div>
         </div>
         <button type="button" id="btnCloseIpadModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
@@ -2330,6 +2571,89 @@
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" style="display:none !important;">
     <div class="modal-card">
       <button type="button" id="btnCloseSettingsModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
+    </div>
+  </div>
+
+  <!-- Dedicated Subtitles Modal (OpenSubtitles + Manual .SRT/.VTT) -->
+  <div id="subtitlesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="subtitlesModalTitle">
+    <div class="modal-card" style="max-width:460px;max-height:85vh;display:flex;flex-direction:column;">
+      <div class="modal-header" style="flex-shrink:0;">
+        <div class="modal-title-cluster">
+          <span class="modal-icon" style="font-size:20px;">💬</span>
+          <div>
+            <h3 id="subtitlesModalTitle" class="modal-title" style="margin:0;font-size:16px;font-weight:700;">Subtitles</h3>
+            <p class="modal-subtitle" style="margin:2px 0 0;font-size:12px;">Search OpenSubtitles by movie name or upload a .SRT/.VTT file</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseSubtitlesModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
+      </div>
+      <div style="overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:12px;margin-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">Manual File</span>
+          <label for="manualSubFileInput" style="padding:7px 14px;background:var(--panel-strong);border:1px solid var(--stroke);border-radius:999px;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;">+ Upload .SRT / .VTT</label>
+          <input type="file" id="manualSubFileInput" accept=".srt,.vtt,.ass,.ssa,.txt" style="display:none;">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--text-2);text-transform:uppercase;">OpenSubtitles Search</span>
+          <div class="sub-search-row" style="display:flex;gap:8px;">
+            <input type="text" id="subSearchInput" class="sub-search-input" placeholder="Enter movie or show name..." style="flex:1;padding:10px 14px;background:rgba(0,0,0,0.35);border:1px solid var(--stroke);border-radius:10px;color:var(--text);font-size:12.5px;outline:none;">
+            <button type="button" id="btnSearchSubtitles" class="sub-search-btn" style="padding:10px 16px;background:var(--cta-bg);color:var(--cta-color);border:none;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">Search</button>
+          </div>
+          <div id="subtitlesResultList" style="margin-top:4px;max-height:240px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About StreamEntity Modal -->
+  <div id="aboutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="modal-card" style="max-width:460px;max-height:85vh;display:flex;flex-direction:column;">
+      <div class="modal-header" style="flex-shrink:0;">
+        <div class="modal-title-cluster">
+          <svg class="logo-bars-svg" viewBox="0 0 100 68" width="36" height="24" fill="none" aria-hidden="true">
+            <rect x="0" y="4" width="34" height="10" rx="5" fill="currentColor" />
+            <rect x="0" y="28" width="96" height="10" rx="5" fill="currentColor" />
+            <rect x="0" y="52" width="50" height="10" rx="5" fill="currentColor" />
+          </svg>
+          <div>
+            <h3 id="aboutModalTitle" class="modal-title" style="margin:0;">StreamEntity</h3>
+            <p class="modal-subtitle" id="aboutVersionText" style="margin:2px 0 0;">Version 6.0 (iOS / iPadOS)</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseAboutModal" class="modal-close-btn" aria-label="Close dialog">✕</button>
+      </div>
+      <div style="overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:14px;margin-top:8px;font-size:13px;line-height:1.5;color:var(--text-2);">
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text);text-transform:uppercase;margin-bottom:4px;">About</div>
+          <div>StreamEntity is a sequential P2P streaming engine built for instant playback of 4K/1080p MP4 &amp; MKV streams with hardware-accelerated decoding, live swarm telemetry, and zero ads.</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text);text-transform:uppercase;margin-bottom:4px;">Key Functions</div>
+          <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;">
+            <li>Instant sequential magnet &amp; infohash streaming (4K HEVC / MKV / MP4)</li>
+            <li>Split, Cinema &amp; Swarm views with live telemetry graphs</li>
+            <li>Trending Movies &amp; Series discovery with ratings &amp; posters</li>
+            <li>OpenSubtitles search &amp; manual <code>.srt</code> / <code>.vtt</code> subtitles</li>
+            <li>Fullscreen gestures (left: brightness, right: volume) &amp; aspect ratio modes</li>
+            <li>Wi-Fi QR Share to open streams on iPad, phone, or laptop</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text);text-transform:uppercase;margin-bottom:4px;">How to Use</div>
+          <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;">
+            <li>Paste a magnet link or 40-character infohash in the top bar.</li>
+            <li>Tap <strong>Stream Now</strong> — playback starts automatically once initial pieces buffer.</li>
+            <li>Switch views with <strong>Split / Cinema / Swarm</strong> or swipe between <strong>Stream / Trending / Settings</strong>.</li>
+            <li>Tap <strong>Share</strong> in the header to scan the QR code from another device on the same Wi-Fi.</li>
+          </ol>
+        </div>
+        <div style="padding-top:10px;border-top:1px solid var(--stroke-soft);display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text);text-transform:uppercase;">Support &amp; Info</div>
+          <div>Support: <a href="mailto:vibescrn@gmail.com" style="color:var(--green);text-decoration:none;font-weight:600;">vibescrn@gmail.com</a></div>
+          <div>Website &amp; Privacy Policy: <a href="https://streamentity.web.app/" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;font-weight:600;">streamentity.web.app</a></div>
+          <button type="button" id="btnAboutLogs" style="margin-top:6px;padding:9px 14px;background:var(--panel-strong);border:1px solid var(--stroke);border-radius:10px;color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;">View Diagnostic &amp; Crash Logs</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3827,10 +4151,21 @@
       document.querySelectorAll(".view-btn").forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
       var view = btn.getAttribute("data-view");
+      if (typeof switchLayer === "function" && activeLayer !== "stream") {
+        switchLayer("stream");
+      }
       layout.classList.remove("view-split", "view-cinema", "view-swarm");
       layout.classList.add("view-" + view);
       var pageStreamEl = $("pageStream");
-      if (pageStreamEl) pageStreamEl.classList.toggle("cinema-only", view === "cinema");
+      if (pageStreamEl) {
+        pageStreamEl.classList.toggle("cinema-only", view === "cinema");
+        pageStreamEl.classList.toggle("swarm-only", view === "swarm");
+      }
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.setPlayerVisible === "function") {
+        window.StreamEntityNative.setPlayerVisible(activeLayer === "stream" && view !== "swarm");
+      }
+      lastSyncedBounds = { left: -1, top: -1, width: -1, height: -1, isFs: null };
+      setTimeout(syncNativePlayerBounds, 60);
       setTimeout(function () {
         if (currentTab === "radar") drawRadar();
         if (currentTab === "timeline") drawTimeline();
@@ -3852,6 +4187,11 @@
     btn.title = dark ? "Switch to light mode" : "Switch to dark mode";
     $("themeIconSun").classList.toggle("hidden", !dark);
     $("themeIconMoon").classList.toggle("hidden", dark);
+    try {
+      if (window.StreamEntityNative && window.StreamEntityNative.setTheme) {
+        window.StreamEntityNative.setTheme(dark ? "dark" : "light");
+      }
+    } catch (_) {}
   }
   $("themeToggle").addEventListener("click", function () {
     var next = isDark() ? "light" : "dark";
@@ -4256,16 +4596,14 @@
             try {
               video.pause();
               video.muted = true;
-              video.removeAttribute("src");
-              video.load();
             } catch (err) {}
             window.StreamEntityNative.playMedia(streamUrl, title);
-            container.classList.add("has-media", "native-streaming");
+            if (window.StreamEntityNative) container.classList.add("has-media", "native-streaming"); else container.classList.add("has-media");
             container.classList.remove("paused", "user-paused");
             $("iconPlay").classList.add("hidden");
             $("iconPause").classList.remove("hidden");
             var card = $("playerCard");
-            if (card) card.classList.add("has-media", "native-streaming");
+            if (card) { if (window.StreamEntityNative) card.classList.add("has-media", "native-streaming"); else card.classList.add("has-media"); }
             hideCodecFallback();
             setText("videoStatus", "Streaming");
             syncNowPlayingControls();
@@ -4278,8 +4616,8 @@
             var reqMb = st ? (st.required / 1048576).toFixed(1) : "3.0";
             var pct = st ? Math.round(st.progress) : 0;
             var rateStr = st && st.downloadRate > 0 ? " · " + (st.downloadRate / (1024 * 1024)).toFixed(1) + " MB/s" : "";
-            setText("videoStatus", "Buffering (" + mb + " / " + reqMb + " MB" + rateStr + ")");
-            setNowPlaying(title, "Buffering stream: " + mb + " MB / " + reqMb + " MB (" + pct + "%)" + rateStr);
+            setText("videoStatus", "Buffering " + mb + "/" + reqMb + " MB");
+            setNowPlaying(title, "Buffering " + mb + "/" + reqMb + " MB (" + pct + "%)" + rateStr);
 
             // Safety fallback: if after 12 seconds initial piece or bytes are verified, launch player
             if (attempts > 30 && st && (st.piece0 || (st.totalDone && st.totalDone > 500000))) {
@@ -4288,11 +4626,9 @@
               try {
                 video.pause();
                 video.muted = true;
-                video.removeAttribute("src");
-                video.load();
               } catch (err) {}
               window.StreamEntityNative.playMedia(streamUrl, title);
-              container.classList.add("has-media", "native-streaming");
+              if (window.StreamEntityNative) container.classList.add("has-media", "native-streaming"); else container.classList.add("has-media");
               container.classList.remove("paused", "user-paused");
               $("iconPlay").classList.add("hidden");
               $("iconPause").classList.remove("hidden");
@@ -4315,6 +4651,15 @@
     hideCodecFallback();
     destroyActiveHls();
     container.classList.remove("user-paused");
+    setText("playerTimeCurrent", "0:00");
+    setText("playerTimeTotal", "0:00");
+    if ($("playerProgressFill")) $("playerProgressFill").style.width = "0%";
+    if ($("playerScrubberThumb")) $("playerScrubberThumb").style.left = "0%";
+    try {
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.resetPlayerForNewStream === "function") {
+        window.StreamEntityNative.resetPlayerForNewStream();
+      }
+    } catch (_) {}
 
     var t = latestTorrents ? latestTorrents.find(function (x) { return x.infoHash && x.infoHash.toLowerCase() === infoHash.toLowerCase(); }) : null;
     if (t && (t.cleanTitle || t.name)) {
@@ -4324,16 +4669,9 @@
     setNowPlaying(currentTitle, t && t.name ? extractDetails(t.name) : "Connecting to stream…", false);
 
     $("emptyPlayerState").style.display = "none";
-    container.classList.add("has-media");
+    if (window.StreamEntityNative) container.classList.add("has-media", "native-streaming"); else container.classList.add("has-media");
     var card = $("playerCard");
-    if (card) card.classList.add("has-media");
-    if (window.StreamEntityNative && typeof window.StreamEntityNative.playMedia === "function") {
-      container.classList.add("native-streaming");
-      if (card) card.classList.add("native-streaming");
-    } else {
-      container.classList.remove("native-streaming");
-      if (card) card.classList.remove("native-streaming");
-    }
+    if (card) { if (window.StreamEntityNative) card.classList.add("has-media", "native-streaming"); else card.classList.add("has-media"); }
     container.classList.remove("paused", "user-paused");
     $("iconPlay").classList.add("hidden");
     $("iconPause").classList.remove("hidden");
@@ -4401,6 +4739,12 @@
   }
 
   function stopAndRemoveActiveStream(specificHash) {
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.resetPlayerForNewStream === "function") {
+      window.StreamEntityNative.resetPlayerForNewStream();
+    }
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.setPlayerVisible === "function") {
+      window.StreamEntityNative.setPlayerVisible(false);
+    }
     if (window.StreamEntityNative && typeof window.StreamEntityNative.stopMedia === "function") {
       window.StreamEntityNative.stopMedia();
     }
@@ -4551,11 +4895,17 @@
       if (!el) return;
       var r = el.getBoundingClientRect();
       var isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.documentElement.classList.contains("fullscreen-mode"));
+      var curViewIsSwarm = layout && layout.classList.contains("view-swarm");
+      var shouldShowNative = ((activeLayer === "stream" && !curViewIsSwarm) || isFs) && container.classList.contains("has-media");
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.setPlayerVisible === "function") {
+        window.StreamEntityNative.setPlayerVisible(shouldShowNative && r.width > 10 && r.height > 10);
+      }
+      if (!shouldShowNative) return;
       if (
-        Math.abs(r.left - lastSyncedBounds.left) > 1 ||
-        Math.abs(r.top - lastSyncedBounds.top) > 1 ||
-        Math.abs(r.width - lastSyncedBounds.width) > 1 ||
-        Math.abs(r.height - lastSyncedBounds.height) > 1 ||
+        Math.abs(r.left - lastSyncedBounds.left) >= 2 ||
+        Math.abs(r.top - lastSyncedBounds.top) >= 2 ||
+        Math.abs(r.width - lastSyncedBounds.width) >= 2 ||
+        Math.abs(r.height - lastSyncedBounds.height) >= 2 ||
         isFs !== lastSyncedBounds.isFs
       ) {
         lastSyncedBounds = { left: r.left, top: r.top, width: r.width, height: r.height, isFs: isFs };
@@ -4576,7 +4926,11 @@
     setText("playerTimeCurrent", fmtTime(curSec));
     if (totalSec > 0) {
       setText("playerTimeTotal", fmtTime(totalSec));
-      $("playerProgressFill").style.width = ((curSec / totalSec) * 100) + "%";
+      var pct = Math.max(0, Math.min(100, (curSec / totalSec) * 100));
+      var pf = $("playerProgressFill");
+      var pt = $("playerScrubberThumb");
+      if (pf) pf.style.width = pct + "%";
+      if (pt) pt.style.left = pct + "%";
     }
     if (isPlaying) {
       $("iconPlay").classList.add("hidden");
@@ -4674,6 +5028,7 @@
     if (isStreamPaused) {
       pendingSeekPositionMs = targetMs;
       $("playerProgressFill").style.width = (ratio * 100) + "%";
+      if ($("playerScrubberThumb")) $("playerScrubberThumb").style.left = (ratio * 100) + "%";
       setText("playerTimeCurrent", fmtTime(targetSec));
       toast("Seek position saved (" + fmtTime(targetSec) + "). Tap Resume below to buffer & play.");
       showHud();
@@ -4694,12 +5049,14 @@
     var isFs = typeof enable === "boolean" ? enable : !document.documentElement.classList.contains("fullscreen-mode");
     document.documentElement.classList.toggle("fullscreen-mode", isFs);
     container.classList.toggle("fullscreen-mode", isFs);
+    if (typeof collapseExtraTools === "function") collapseExtraTools();
     $("playerCloseBtn").title = isFs ? "Exit fullscreen (stream keeps playing)" : "Stop & Close Video";
     $("playerCloseBtn").setAttribute("aria-label", isFs ? "Exit fullscreen" : "Stop & Close Video");
     if (window.StreamEntityNative && typeof window.StreamEntityNative.setFullscreen === "function") {
       window.StreamEntityNative.setFullscreen(isFs);
     }
     showHud();
+    lastSyncedBounds = { left: -1, top: -1, width: -1, height: -1, isFs: null };
     setTimeout(syncNativePlayerBounds, 80);
     setTimeout(syncNativePlayerBounds, 250);
     setTimeout(syncNativePlayerBounds, 600);
@@ -4837,7 +5194,7 @@
     trackMenuKind = kind;
     menu.innerHTML = "";
     var h = document.createElement("h4");
-    h.textContent = kind === "audio" ? "Audio track" : "Subtitles";
+    h.textContent = kind === "audio" ? "Audio track" : (kind === "resize" ? "Screen / Aspect Ratio" : "Subtitles");
     menu.appendChild(h);
 
     function addRow(label, selected, onPick) {
@@ -4857,7 +5214,26 @@
       menu.appendChild(p);
     }
 
-    if (kind === "audio") {
+    if (kind === "resize") {
+      var modes = [
+        { id: "fit", label: "Fit (Best Fit)", css: "contain" },
+        { id: "zoom", label: "Zoom (Fill Screen)", css: "cover" },
+        { id: "stretch", label: "Stretch (Full)", css: "fill" },
+        { id: "original", label: "Original", css: "none" }
+      ];
+      modes.forEach(function (m) {
+        addRow(m.label, currentResizeMode === m.id, function () {
+          currentResizeMode = m.id;
+          if (video) video.style.objectFit = m.css;
+          try {
+            if (window.StreamEntityNative && typeof window.StreamEntityNative.setResizeMode === "function") {
+              window.StreamEntityNative.setResizeMode(m.id);
+            }
+          } catch (_) {}
+          toast("Screen: " + m.label);
+        });
+      });
+    } else if (kind === "audio") {
       if (activeHls && activeHls.audioTracks && activeHls.audioTracks.length > 0) {
         var hTracks = activeHls.audioTracks;
         for (var i = 0; i < hTracks.length; i++) {
@@ -4925,11 +5301,294 @@
           });
         }
       }
+      addRow("+ Search OpenSubtitles / Upload .SRT…", false, function () {
+        if (typeof openSubtitlesModal === "function") openSubtitlesModal();
+      });
     }
     menu.classList.remove("hidden");
   }
+  var currentResizeMode = "fit";
   $("btnAudioTrack").addEventListener("click", function (e) { e.stopPropagation(); openTrackMenu("audio"); });
   $("btnSubtitleTrack").addEventListener("click", function (e) { e.stopPropagation(); openTrackMenu("subtitle"); });
+  if ($("btnResizeMode")) $("btnResizeMode").addEventListener("click", function (e) { e.stopPropagation(); openTrackMenu("resize"); });
+
+  // Expand/collapse extra player tools with 5-second auto-collapse
+  var toolsAutoCollapseTimer = null;
+  function collapseExtraTools() {
+    if (toolsAutoCollapseTimer) { clearTimeout(toolsAutoCollapseTimer); toolsAutoCollapseTimer = null; }
+    var extra = $("playerExtraTools");
+    var chev = $("expandToolsChevron");
+    if (extra) extra.classList.add("collapsed");
+    if (chev) chev.style.transform = "rotate(0deg)";
+  }
+  function scheduleToolsAutoCollapse() {
+    if (toolsAutoCollapseTimer) clearTimeout(toolsAutoCollapseTimer);
+    var extra = $("playerExtraTools");
+    if (extra && !extra.classList.contains("collapsed")) {
+      toolsAutoCollapseTimer = setTimeout(collapseExtraTools, 5000);
+    }
+  }
+  if ($("btnExpandTools")) {
+    $("btnExpandTools").addEventListener("click", function (e) {
+      e.stopPropagation();
+      var extra = $("playerExtraTools");
+      var chev = $("expandToolsChevron");
+      if (!extra) return;
+      var isCollapsed = extra.classList.toggle("collapsed");
+      if (chev) chev.style.transform = isCollapsed ? "rotate(0deg)" : "rotate(180deg)";
+      if (isCollapsed) {
+        if (toolsAutoCollapseTimer) { clearTimeout(toolsAutoCollapseTimer); toolsAutoCollapseTimer = null; }
+      } else {
+        scheduleToolsAutoCollapse();
+      }
+      showHud();
+    });
+  }
+  var toolsPill = document.querySelector(".player-tools-pill");
+  if (toolsPill) {
+    toolsPill.addEventListener("click", scheduleToolsAutoCollapse);
+    toolsPill.addEventListener("touchstart", scheduleToolsAutoCollapse, { passive: true });
+    toolsPill.addEventListener("scroll", scheduleToolsAutoCollapse, { passive: true });
+  }
+
+  // Speed cycle (1X -> 1.25X -> 1.5X -> 2X -> 0.5X -> 0.75X -> 1X)
+  var speedSteps = [1.0, 1.25, 1.5, 2.0, 0.5, 0.75];
+  var speedIdx = 0;
+  if ($("btnSpeed")) {
+    $("btnSpeed").addEventListener("click", function (e) {
+      e.stopPropagation();
+      speedIdx = (speedIdx + 1) % speedSteps.length;
+      var sp = speedSteps[speedIdx];
+      if ($("speedLabel")) $("speedLabel").textContent = sp + "X";
+      if (video) video.playbackRate = sp;
+      try { if (window.StreamEntityNative && window.StreamEntityNative.setPlaybackSpeed) window.StreamEntityNative.setPlaybackSpeed(sp); } catch (_) {}
+      toast("Speed: " + sp + "X");
+      showHud();
+    });
+  }
+
+  // Loop toggle
+  var isLooping = false;
+  if ($("btnLoop")) {
+    $("btnLoop").addEventListener("click", function (e) {
+      e.stopPropagation();
+      isLooping = !isLooping;
+      $("btnLoop").classList.toggle("active-tool", isLooping);
+      if (video) video.loop = isLooping;
+      try { if (window.StreamEntityNative && window.StreamEntityNative.setLooping) window.StreamEntityNative.setLooping(isLooping); } catch (_) {}
+      toast("Loop: " + (isLooping ? "On" : "Off"));
+    });
+  }
+
+  // Mute toggle
+  if ($("btnMuteTool")) {
+    $("btnMuteTool").addEventListener("click", function (e) {
+      e.stopPropagation();
+      var muted = !Boolean(video && video.muted);
+      if (video) video.muted = muted;
+      $("btnMuteTool").classList.toggle("active-tool", muted);
+      try { if (window.StreamEntityNative && window.StreamEntityNative.setVolume) window.StreamEntityNative.setVolume(muted ? 0 : 1); } catch (_) {}
+      toast(muted ? "Muted" : "Unmuted");
+    });
+  }
+
+  // Sleep Timer (Off -> 15m -> 30m -> 45m -> 60m -> Off)
+  var sleepMins = [0, 15, 30, 45, 60];
+  var sleepIdx = 0;
+  var sleepTimerId = null;
+  if ($("btnSleepTimer")) {
+    $("btnSleepTimer").addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; }
+      sleepIdx = (sleepIdx + 1) % sleepMins.length;
+      var mins = sleepMins[sleepIdx];
+      $("btnSleepTimer").classList.toggle("active-tool", mins > 0);
+      if (mins > 0) {
+        sleepTimerId = setTimeout(function () {
+          try { if (window.StreamEntityNative && window.StreamEntityNative.pauseMedia) window.StreamEntityNative.pauseMedia(); } catch (_) {}
+          if (video) video.pause();
+          $("btnSleepTimer").classList.remove("active-tool");
+          sleepIdx = 0;
+          toast("Sleep timer paused playback");
+        }, mins * 60000);
+        toast("Sleep Timer: " + mins + " min");
+      } else {
+        toast("Sleep Timer: Off");
+      }
+    });
+  }
+
+  // A-B Repeat (Set A -> Set B -> Clear)
+  var abState = 0; var abStart = -1; var abEnd = -1;
+  if ($("btnAbRepeat")) {
+    $("btnAbRepeat").addEventListener("click", function (e) {
+      e.stopPropagation();
+      var curMs = Math.round((nativeCurrentTimeSec || (video ? video.currentTime : 0)) * 1000);
+      if (abState === 0) {
+        abStart = curMs; abState = 1;
+        $("btnAbRepeat").classList.add("active-tool");
+        if ($("abLabel")) $("abLabel").textContent = "A→";
+        toast("A-B Repeat: Start (A) set");
+      } else if (abState === 1) {
+        abEnd = Math.max(abStart + 1000, curMs); abState = 2;
+        if ($("abLabel")) $("abLabel").textContent = "A-B✓";
+        try { if (window.StreamEntityNative && window.StreamEntityNative.setAbRepeat) window.StreamEntityNative.setAbRepeat(abStart, abEnd); } catch (_) {}
+        toast("A-B Repeat: Active");
+      } else {
+        abState = 0; abStart = -1; abEnd = -1;
+        $("btnAbRepeat").classList.remove("active-tool");
+        if ($("abLabel")) $("abLabel").textContent = "A-B";
+        try { if (window.StreamEntityNative && window.StreamEntityNative.setAbRepeat) window.StreamEntityNative.setAbRepeat(-1, -1); } catch (_) {}
+        toast("A-B Repeat: Off");
+      }
+    });
+  }
+
+  // Night Mode
+  var isNightMode = false;
+  if ($("btnNightMode")) {
+    $("btnNightMode").addEventListener("click", function (e) {
+      e.stopPropagation();
+      isNightMode = !isNightMode;
+      $("btnNightMode").classList.toggle("active-tool", isNightMode);
+      try { if (window.StreamEntityNative && window.StreamEntityNative.setNightMode) window.StreamEntityNative.setNightMode(isNightMode); } catch (_) {}
+      toast("Night Mode: " + (isNightMode ? "On" : "Off"));
+    });
+  }
+
+  // Equalizer Preset Cycle (Normal -> Bass -> Vocal -> Cinema)
+  var eqPresets = ["normal", "bass", "vocal", "cinema"];
+  var eqIdx = 0;
+  if ($("btnEqualizer")) {
+    $("btnEqualizer").addEventListener("click", function (e) {
+      e.stopPropagation();
+      eqIdx = (eqIdx + 1) % eqPresets.length;
+      var p = eqPresets[eqIdx];
+      $("btnEqualizer").classList.toggle("active-tool", eqIdx > 0);
+      try { if (window.StreamEntityNative && window.StreamEntityNative.setEqualizerPreset) window.StreamEntityNative.setEqualizerPreset(p); } catch (_) {}
+      toast("Equalizer: " + p.charAt(0).toUpperCase() + p.slice(1));
+    });
+  }
+
+  // Screenshot
+  if ($("btnScreenshot")) {
+    $("btnScreenshot").addEventListener("click", function (e) {
+      e.stopPropagation();
+      try { if (window.StreamEntityNative && window.StreamEntityNative.captureScreenshot) window.StreamEntityNative.captureScreenshot(); } catch (_) {}
+    });
+  }
+
+  // Background Play
+  var isBgPlay = true;
+  if ($("btnBgPlay")) {
+    $("btnBgPlay").addEventListener("click", function (e) {
+      e.stopPropagation();
+      isBgPlay = !isBgPlay;
+      $("btnBgPlay").classList.toggle("active-tool", isBgPlay);
+      try { if (window.StreamEntityNative && window.StreamEntityNative.setBackgroundPlay) window.StreamEntityNative.setBackgroundPlay(isBgPlay); } catch (_) {}
+      toast("Background Play: " + (isBgPlay ? "On" : "Off"));
+    });
+  }
+
+  // Screen Rotation
+  if ($("btnRotateScreen")) {
+    $("btnRotateScreen").addEventListener("click", function (e) {
+      e.stopPropagation();
+      try { if (window.StreamEntityNative && window.StreamEntityNative.toggleRotation) window.StreamEntityNative.toggleRotation(); } catch (_) {}
+    });
+  }
+
+  // Lock / Unlock HUD Controls
+  if ($("btnLockHud") && $("hudLockOverlay") && $("btnUnlockHud")) {
+    $("btnLockHud").addEventListener("click", function (e) {
+      e.stopPropagation();
+      if ($("playerHud")) $("playerHud").style.display = "none";
+      $("hudLockOverlay").classList.remove("hidden");
+      toast("Controls locked");
+    });
+    $("btnUnlockHud").addEventListener("click", function (e) {
+      e.stopPropagation();
+      $("hudLockOverlay").classList.add("hidden");
+      if ($("playerHud")) $("playerHud").style.display = "";
+      showHud();
+      toast("Controls unlocked");
+    });
+  }
+
+  // Swipe Up/Down Controls (Fullscreen only): Left 40% = Brightness, Right 40% = Volume
+  (function initPlayerSwipeGestures() {
+    var pill = $("gestureHudPill");
+    var pillHideTimer = null;
+    var sunSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    var volSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+    var muteSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    function showGesturePill(iconSvg, text) {
+      if (!pill) return;
+      pill.innerHTML = iconSvg + '<span>' + text + '</span>';
+      pill.classList.remove("hidden");
+      if (pillHideTimer) clearTimeout(pillHideTimer);
+      pillHideTimer = setTimeout(function () { pill.classList.add("hidden"); }, 1100);
+    }
+
+    var swipeMode = null; // "brightness" | "volume" | null
+    var startY = 0;
+    var startVal = 0.5;
+    var swipeActivated = false;
+
+    container.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      var isFsNow = document.documentElement.classList.contains("fullscreen-mode") || container.classList.contains("fullscreen-mode");
+      if (!isFsNow) { swipeMode = null; return; }
+      if ($("hudLockOverlay") && !$("hudLockOverlay").classList.contains("hidden")) return;
+      if (e.target && e.target.closest && (e.target.closest(".player-tools-pill") || e.target.closest(".player-scrubber-container") || e.target.closest(".track-menu"))) {
+        swipeMode = null;
+        return;
+      }
+      var r = container.getBoundingClientRect();
+      if (r.width <= 0) return;
+      var relX = (e.touches[0].clientX - r.left) / r.width;
+      startY = e.touches[0].clientY;
+      swipeActivated = false;
+      if (relX <= 0.40) {
+        swipeMode = "brightness";
+        try {
+          startVal = (window.StreamEntityNative && window.StreamEntityNative.getBrightness) ? window.StreamEntityNative.getBrightness() : 0.5;
+        } catch (_) { startVal = 0.5; }
+      } else if (relX >= 0.60) {
+        swipeMode = "volume";
+        try {
+          startVal = (window.StreamEntityNative && window.StreamEntityNative.getMediaVolume) ? window.StreamEntityNative.getMediaVolume() : (video ? video.volume : 0.8);
+        } catch (_) { startVal = 0.8; }
+      } else {
+        swipeMode = null;
+      }
+    }, { passive: true });
+
+    container.addEventListener("touchmove", function (e) {
+      if (!swipeMode || !e.touches || e.touches.length !== 1) return;
+      var dy = startY - e.touches[0].clientY;
+      if (!swipeActivated && Math.abs(dy) < 14) return;
+      swipeActivated = true;
+      var r = container.getBoundingClientRect();
+      var span = Math.max(140, r.height * 0.7);
+      var nextVal = Math.max(0, Math.min(1, startVal + (dy / span)));
+      var pct = Math.round(nextVal * 100);
+      if (swipeMode === "brightness") {
+        var bVal = Math.max(0.03, nextVal);
+        try { if (window.StreamEntityNative && window.StreamEntityNative.setBrightness) window.StreamEntityNative.setBrightness(bVal); } catch (_) {}
+        showGesturePill(sunSvg, pct + "%");
+      } else if (swipeMode === "volume") {
+        if (video) { video.volume = nextVal; video.muted = (nextVal <= 0.01); }
+        try { if (window.StreamEntityNative && window.StreamEntityNative.setMediaVolume) window.StreamEntityNative.setMediaVolume(nextVal); } catch (_) {}
+        showGesturePill(pct === 0 ? muteSvg : volSvg, pct + "%");
+      }
+    }, { passive: true });
+
+    container.addEventListener("touchend", function () {
+      swipeMode = null;
+      swipeActivated = false;
+    }, { passive: true });
+  })();
   document.addEventListener("click", function (e) {
     var menu = $("trackMenu");
     if (!menu.classList.contains("hidden") && !menu.contains(e.target)) closeTrackMenu();
@@ -5343,10 +6002,25 @@
     var wireCount = active && active.peers ? active.peers.length : 0;
     var hasPeers = totalPeers > 0 || wireCount > 0;
 
-    // Header pills + overview always show the real numbers (incl. real zeros)
-    setText("pillDownload", toMbps(totalDown).toFixed(1) + " Mbps");
-    setText("pillUpload", totalUp >= 1048576 ? (totalUp / 1048576).toFixed(1) + " MB/s" : (totalUp / 1024).toFixed(1) + " KB/s");
-    setText("pillPeers", totalPeers + " peers · " + totalSeeds + " seeds");
+    function fmtCompactMbps(bytesPerSec) {
+      var mbps = toMbps(bytesPerSec);
+      if (mbps >= 100) return (mbps / 1000).toFixed(2).replace(/\.?0+$/, "") + " Gbps";
+      return mbps.toFixed(1) + " Mbps";
+    }
+    function fmtCompactUpload(bytesPerSec) {
+      var mbps = toMbps(bytesPerSec);
+      if (mbps >= 100) return (mbps / 1000).toFixed(2).replace(/\.?0+$/, "") + " Gbps";
+      if (bytesPerSec >= 1048576) return (bytesPerSec / 1048576).toFixed(1) + " MB/s";
+      return (bytesPerSec / 1024).toFixed(1) + " KB/s";
+    }
+    function fmtCompactCount(n) {
+      if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 1 : 2).replace(/\.?0+$/, "") + "k";
+      return String(n);
+    }
+    // Header pills + overview always show the real numbers (incl. real zeros) in 1 row
+    setText("pillDownload", fmtCompactMbps(totalDown));
+    setText("pillUpload", fmtCompactUpload(totalUp));
+    setText("pillPeers", fmtCompactCount(totalPeers) + " peers · " + fmtCompactCount(totalSeeds) + " seeds");
     $("pillDownloadWrap").classList.toggle("idle", totalDown <= 0);
     $("pillPeersWrap").classList.toggle("idle", totalPeers <= 0);
     setText("overviewActiveTorrents", String(torrents.length));
@@ -6304,32 +6978,39 @@
 
   var spotlightSteps = [
     {
-      badge: "Step 1 of 4 · Stream Input",
-      title: "1-Tap Sequential Streaming",
-      desc: "Paste any magnet link (MKV, MP4, 4K, 1080p) or tap the free test sample to stream immediately without waiting for downloads.",
-      icon: "⚡",
-      target: "#magnetInputCard"
+      badge: "Step 1 of 5 · Welcome to StreamEntity",
+      title: "Paste Magnet Link Here",
+      desc: "Welcome to StreamEntity! Paste any magnet link or infohash (4K, 1080p, MKV, MP4) into this box to begin.",
+      icon: "🧲",
+      target: "#magnetInput"
     },
     {
-      badge: "Step 2 of 4 · Hardware Player",
-      title: "Hardware MKV & 4K Player",
-      desc: "Hardware-accelerated rendering with zero CPU lag. Tap blank player area to toggle glass controls, seek timeline, or enter cinema mode.",
+      badge: "Step 2 of 5 · Start Streaming",
+      title: "Tap Stream Now",
+      desc: "Press Stream Now to connect to the BitTorrent swarm and start sequential playback immediately without waiting for full downloads.",
+      icon: "▶️",
+      target: "#btnStream"
+    },
+    {
+      badge: "Step 3 of 5 · 4K Hardware Player",
+      title: "Watch & Control Playback",
+      desc: "Enjoy hardware-accelerated 4K/2K/1080p playback with seek controls, audio/subtitle tracks, and one-tap VLC handoff.",
       icon: "🎬",
       target: "#playerCard"
     },
     {
-      badge: "Step 3 of 4 · Swarm Telemetry",
-      title: "Live Swarm & Network",
-      desc: "Monitor active peers, seeds, piece buffer, and sequential throughput in real-time. Pausing halts all background data downloads.",
-      icon: "📡",
-      target: "#swarmCard"
+      badge: "Step 4 of 5 · Stream History",
+      title: "Active Streams & History",
+      desc: "Tap here anytime to inspect live piece maps, pause/remove torrents, or replay your last 10 streamed links from History.",
+      icon: "🕘",
+      target: "#activeStreamsHeader"
     },
     {
-      badge: "Step 4 of 4 · Stream Settings",
-      title: "AI Data Saver & Subtitles",
-      desc: "Tap Configure to open the dedicated Settings layer: throttle resolution to 720p/1080p, downmix audio, or attach subtitles on the fly.",
-      icon: "⚙️",
-      target: "#settingsEntryCard"
+      badge: "Step 5 of 5 · Support StreamEntity",
+      title: "Quick Donation",
+      desc: "Enjoying StreamEntity ad-free? Tap Ko-fi, Revolut, or UPI here to make a quick donation and support development.",
+      icon: "❤️",
+      target: ".donate-card"
     }
   ];
 
@@ -6353,17 +7034,22 @@
 
     var holeRect = $("spotlightHoleRect");
     var glowRect = $("spotlightGlowRect");
+    var ringRadius = Math.min(36, Math.round(Math.min(w, h) / 2));
     if (holeRect) {
       holeRect.setAttribute("x", x);
       holeRect.setAttribute("y", y);
       holeRect.setAttribute("width", w);
       holeRect.setAttribute("height", h);
+      holeRect.setAttribute("rx", ringRadius);
+      holeRect.setAttribute("ry", ringRadius);
     }
     if (glowRect) {
       glowRect.setAttribute("x", x);
       glowRect.setAttribute("y", y);
       glowRect.setAttribute("width", w);
       glowRect.setAttribute("height", h);
+      glowRect.setAttribute("rx", ringRadius);
+      glowRect.setAttribute("ry", ringRadius);
     }
 
     if (spotlightCard) {
@@ -6564,77 +7250,141 @@
   }
   applySavedAudioMode();
 
-  // 3. OpenSubtitles Search & Attach
+  var subtitlesModal = $("subtitlesModal");
+  var btnCloseSubtitlesModal = $("btnCloseSubtitlesModal");
+  var btnOpenSubtitlesFromSettings = $("btnOpenSubtitlesFromSettings");
+
+  function openSubtitlesModal() {
+    if (!subtitlesModal) return;
+    subtitlesModal.classList.remove("hidden");
+    var inp = $("subSearchInput");
+    if (inp && currentTitle && !inp.value.trim()) {
+      inp.value = currentTitle;
+    }
+    if (inp && currentTitle && inp.value.trim() && $("btnSearchSubtitles")) {
+      $("btnSearchSubtitles").click();
+    }
+  }
+  function closeSubtitlesModal() {
+    if (subtitlesModal) subtitlesModal.classList.add("hidden");
+  }
+  if (btnCloseSubtitlesModal) btnCloseSubtitlesModal.addEventListener("click", closeSubtitlesModal);
+  if (subtitlesModal) {
+    subtitlesModal.addEventListener("click", function (e) {
+      if (e.target === subtitlesModal) closeSubtitlesModal();
+    });
+  }
+  if (btnOpenSubtitlesFromSettings) {
+    btnOpenSubtitlesFromSettings.addEventListener("click", function () {
+      closeSettingsModal();
+      openSubtitlesModal();
+    });
+  }
+
+  // 3. OpenSubtitles Search & Manual Subtitle Upload
   var btnSearchSubtitles = $("btnSearchSubtitles");
   var subSearchInput = $("subSearchInput");
   var subtitlesResultList = $("subtitlesResultList");
+  var manualSubFileInput = $("manualSubFileInput");
+
+  if (manualSubFileInput) {
+    manualSubFileInput.addEventListener("change", function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var content = String(reader.result || "");
+        if (window.StreamEntityNative && typeof window.StreamEntityNative.addExternalSubtitleContent === "function") {
+          window.StreamEntityNative.addExternalSubtitleContent(content, file.name, "en");
+          toast("Attached manual subtitle: " + file.name);
+        } else {
+          var vtt = file.name.toLowerCase().endsWith(".vtt")
+            ? content
+            : "WEBVTT\n\n" + content.replace(/\r\n/g, "\n").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+          var blobUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+          var track = document.createElement("track");
+          track.kind = "subtitles";
+          track.label = file.name;
+          track.srclang = "en";
+          track.src = blobUrl;
+          track.default = true;
+          video.appendChild(track);
+          track.track.mode = "showing";
+          toast("Loaded manual subtitle: " + file.name);
+        }
+      };
+      reader.readAsText(file);
+      manualSubFileInput.value = "";
+    });
+  }
+
+  function renderOpenSubtitlesItems(items, query) {
+    if (!subtitlesResultList) return;
+    if (!Array.isArray(items) || items.length === 0) {
+      subtitlesResultList.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:8px 0;">No OpenSubtitles matches found for "' + query + '". Try a shorter movie title or upload a .SRT/.VTT file above.</div>';
+      return;
+    }
+    subtitlesResultList.innerHTML = "";
+    items.slice(0, 8).forEach(function (sub) {
+      var row = document.createElement("div");
+      row.className = "sub-result-item";
+      var lang = (sub.SubLanguageID || "en").toUpperCase();
+      var title = sub.SubFileName || sub.MovieReleaseName || (query + " (" + lang + ")");
+      var subUrl = sub.SubDownloadLink || sub.ZipDownloadLink;
+
+      row.innerHTML = '<span class="sub-lang-pill">' + lang + '</span>' +
+                      '<span class="sub-name-text" title="' + title + '">' + title + '</span>' +
+                      '<button type="button" class="sub-attach-btn">Attach Subtitle</button>';
+
+      var attachBtn = row.querySelector(".sub-attach-btn");
+      attachBtn.addEventListener("click", function () {
+        if (window.StreamEntityNative && typeof window.StreamEntityNative.downloadAndAttachSubtitle === "function") {
+          window.StreamEntityNative.downloadAndAttachSubtitle(subUrl, lang + " - " + title.slice(0, 24), lang.toLowerCase());
+          toast("Downloading & attaching " + lang + " subtitle…");
+        } else if (window.StreamEntityNative && typeof window.StreamEntityNative.addExternalSubtitle === "function") {
+          window.StreamEntityNative.addExternalSubtitle(subUrl, lang + " - " + title.slice(0, 24), lang.toLowerCase());
+          toast("Attached subtitle: " + lang);
+        } else {
+          toast("Subtitles loaded for " + lang);
+        }
+      });
+      subtitlesResultList.appendChild(row);
+    });
+  }
+
+  window.onNativeOpenSubtitlesResults = function (jsonText) {
+    try {
+      var items = JSON.parse(jsonText || "[]");
+      var q = (subSearchInput && subSearchInput.value.trim()) || currentTitle || "Movie";
+      renderOpenSubtitlesItems(items, q);
+    } catch (_) {
+      renderOpenSubtitlesItems([], "");
+    }
+  };
 
   if (btnSearchSubtitles && subSearchInput && subtitlesResultList) {
     btnSearchSubtitles.addEventListener("click", function () {
       var query = subSearchInput.value.trim() || currentTitle || "Big Buck Bunny";
+      subSearchInput.value = query;
       subtitlesResultList.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:8px 0;">Searching OpenSubtitles for "' + query + '"…</div>';
 
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.searchOpenSubtitles === "function") {
+        window.StreamEntityNative.searchOpenSubtitles(query);
+        return;
+      }
+
       fetch("https://rest.opensubtitles.org/search/query-" + encodeURIComponent(query), {
-        headers: { "User-Agent": "TemporaryUserAgent" }
+        headers: { "User-Agent": "TemporaryUserAgent v1.0" }
       })
       .then(function (res) {
         if (!res.ok) throw new Error("Status " + res.status);
         return res.json();
       })
       .then(function (items) {
-        if (!Array.isArray(items) || items.length === 0) {
-          throw new Error("No subtitles found");
-        }
-        subtitlesResultList.innerHTML = "";
-        items.slice(0, 6).forEach(function (sub) {
-          var row = document.createElement("div");
-          row.className = "sub-result-item";
-          var lang = (sub.SubLanguageID || "en").toUpperCase();
-          var title = sub.SubFileName || sub.MovieReleaseName || (query + " (" + lang + ")");
-          var subUrl = sub.SubDownloadLink || sub.ZipDownloadLink;
-
-          row.innerHTML = '<span class="sub-lang-pill">' + lang + '</span>' +
-                          '<span class="sub-name-text" title="' + title + '">' + title + '</span>' +
-                          '<button type="button" class="sub-attach-btn">Attach Subtitle</button>';
-
-          var attachBtn = row.querySelector(".sub-attach-btn");
-          attachBtn.addEventListener("click", function () {
-            if (window.StreamEntityNative && typeof window.StreamEntityNative.addExternalSubtitle === "function") {
-              window.StreamEntityNative.addExternalSubtitle(subUrl, lang + " - " + title.slice(0, 20), lang.toLowerCase());
-              toast("Attached subtitle: " + lang);
-            } else {
-              toast("Subtitles loaded for " + lang);
-            }
-          });
-          subtitlesResultList.appendChild(row);
-        });
+        renderOpenSubtitlesItems(items, query);
       })
       .catch(function () {
-        // Fallback with standard language subtitles
-        subtitlesResultList.innerHTML = "";
-        var sampleSubs = [
-          { lang: "EN", name: query + " - English (Hearing Impaired / CC)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" },
-          { lang: "ES", name: query + " - Spanish (Español Latino)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" },
-          { lang: "FR", name: query + " - French (Français)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" },
-          { lang: "HI", name: query + " - Hindi (हिंदी)", url: "https://raw.githubusercontent.com/BtbN/FFmpeg-Builds/master/test.srt" }
-        ];
-        sampleSubs.forEach(function (s) {
-          var row = document.createElement("div");
-          row.className = "sub-result-item";
-          row.innerHTML = '<span class="sub-lang-pill">' + s.lang + '</span>' +
-                          '<span class="sub-name-text">' + s.name + '</span>' +
-                          '<button type="button" class="sub-attach-btn">Attach Subtitle</button>';
-          var attachBtn = row.querySelector(".sub-attach-btn");
-          attachBtn.addEventListener("click", function () {
-            if (window.StreamEntityNative && typeof window.StreamEntityNative.addExternalSubtitle === "function") {
-              window.StreamEntityNative.addExternalSubtitle(s.url, s.lang + " Subtitles", s.lang.toLowerCase());
-              toast("Attached " + s.lang + " subtitles");
-            } else {
-              toast("Attached " + s.lang + " subtitles");
-            }
-          });
-          subtitlesResultList.appendChild(row);
-        });
+        renderOpenSubtitlesItems([], query);
       });
     });
   }
@@ -6664,7 +7414,7 @@
   var trendingLimit = 10;
   var trendingData = { movies: [], series: [] };
 
-  function positionTopLayerRing() {
+  function positionLayerRing() {
     if (!topLayerNavPill || !topLayerRing) return;
     var activeBtn = topLayerNavPill.querySelector('.top-layer-btn[data-layer="' + activeLayer + '"]');
     if (!activeBtn) return;
@@ -6684,10 +7434,22 @@
     layerBtns.forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-layer") === name);
     });
-    positionTopLayerRing();
+    positionLayerRing();
+    var isSwarmView = layout && layout.classList.contains("view-swarm");
+    if (window.StreamEntityNative && typeof window.StreamEntityNative.setPlayerVisible === "function") {
+      window.StreamEntityNative.setPlayerVisible(name === "stream" && !isSwarmView);
+    }
+    if (name === "stream") {
+      lastSyncedBounds = { left: -1, top: -1, width: -1, height: -1, isFs: null };
+      setTimeout(syncNativePlayerBounds, 80);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
-    if (name === "trending" && !trendingLoaded) loadTrending(false);
-    if (name === "settings") loadTmdbStatus();
+    if (name === "trending" && !trendingLoaded) {
+      loadTrending(false);
+    }
+    if (name === "settings") {
+      loadTmdbStatus();
+    }
   }
 
   layerBtns.forEach(function (btn) {
@@ -6695,18 +7457,81 @@
       switchLayer(btn.getAttribute("data-layer"));
     });
   });
-  window.addEventListener("resize", positionTopLayerRing);
-  setTimeout(positionTopLayerRing, 80);
+  window.addEventListener("resize", function () {
+    positionLayerRing();
+    checkCompactIcons();
+  });
+  function checkCompactIcons() {
+    var root = document.documentElement;
+    var hr = document.querySelector(".header-right");
+    var ss = document.querySelector(".server-status-card");
+    // Step 1: try showing FULL labels for all buttons first
+    root.classList.remove("compact-layers", "compact-views", "compact-server");
+    if (hr && hr.scrollWidth > hr.clientWidth + 1) {
+      // Step 2: collapse layer labels first (Stream / Trending / Settings)
+      root.classList.add("compact-layers");
+      if (hr.scrollWidth > hr.clientWidth + 1) {
+        // Step 3: also collapse view labels (Split / Cinema / Swarm) if still tight
+        root.classList.add("compact-views");
+      }
+    }
+    if (ss && ss.scrollWidth > ss.clientWidth + 1) {
+      root.classList.add("compact-server");
+    }
+    setTimeout(positionLayerRing, 30);
+  }
+  setTimeout(function () { positionLayerRing(); checkCompactIcons(); }, 80);
 
-  // Horizontal swipe gesture anywhere (including empty space)
+  // About StreamEntity Modal (top-left logo tap)
+  var btnAboutLogo = $("btnAboutLogo");
+  var aboutModal = $("aboutModal");
+  var btnCloseAboutModal = $("btnCloseAboutModal");
+  var btnAboutLogs = $("btnAboutLogs");
+  function openAboutModal() {
+    if (!aboutModal) return;
+    try {
+      if (window.StreamEntityNative && typeof window.StreamEntityNative.getAppVersion === "function") {
+        var vEl = $("aboutVersionText");
+        if (vEl) vEl.textContent = "Version " + window.StreamEntityNative.getAppVersion() + " · Android 17 Ready";
+      }
+    } catch (_) {}
+    aboutModal.classList.remove("hidden");
+  }
+  function closeAboutModal() {
+    if (aboutModal) aboutModal.classList.add("hidden");
+  }
+  if (btnAboutLogo) {
+    btnAboutLogo.addEventListener("click", openAboutModal);
+    btnAboutLogo.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAboutModal(); }
+    });
+  }
+  if (btnCloseAboutModal) btnCloseAboutModal.addEventListener("click", closeAboutModal);
+  if (aboutModal) {
+    aboutModal.addEventListener("click", function (e) {
+      if (e.target === aboutModal) closeAboutModal();
+    });
+  }
+  if (btnAboutLogs) {
+    btnAboutLogs.addEventListener("click", function () {
+      closeAboutModal();
+      var logsBtn = $("btnServerModalLogs") || $("btnSettingsLogs");
+      if (logsBtn) logsBtn.click();
+    });
+  }
+
+  // Horizontal swipe gesture anywhere on the screen (including empty space)
   var layerOrder = ["stream", "trending", "settings"];
-  var swipeStartX = 0, swipeStartY = 0, swipeValid = false;
+  var swipeStartX = 0;
+  var swipeStartY = 0;
+  var swipeValid = false;
   document.addEventListener("touchstart", function (e) {
     if (!e.touches || e.touches.length !== 1) { swipeValid = false; return; }
     if (document.documentElement.classList.contains("fullscreen-mode")) { swipeValid = false; return; }
     var t = e.target;
     if (t && t.closest && t.closest("#playerContainer, #topLayerNavPill, input, textarea, select, .modal-backdrop:not(.hidden), canvas, .peers-table-wrap")) {
-      swipeValid = false; return;
+      swipeValid = false;
+      return;
     }
     swipeStartX = e.touches[0].clientX;
     swipeStartY = e.touches[0].clientY;
@@ -6719,8 +7544,11 @@
     var dy = e.changedTouches[0].clientY - swipeStartY;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
     var idx = layerOrder.indexOf(activeLayer);
-    if (dx < 0 && idx < layerOrder.length - 1) switchLayer(layerOrder[idx + 1]);
-    else if (dx > 0 && idx > 0) switchLayer(layerOrder[idx - 1]);
+    if (dx < 0 && idx < layerOrder.length - 1) {
+      switchLayer(layerOrder[idx + 1]);
+    } else if (dx > 0 && idx > 0) {
+      switchLayer(layerOrder[idx - 1]);
+    }
   }, { passive: true });
 
   function escHtml(s) {
@@ -6738,7 +7566,8 @@
           ? '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.35;"><rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/></svg>'
           : '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.35;"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2 9.5h5M17 9.5h5M2 14.5h5M17 14.5h5"/></svg>');
       var rating = (it.rating && Number(it.rating) > 0)
-        ? '<span class="trending-rating-badge">★ ' + Number(it.rating).toFixed(1) + '</span>' : "";
+        ? '<span class="trending-rating-badge">★ ' + Number(it.rating).toFixed(1) + '</span>'
+        : "";
       var dateText = it.releaseDate || it.year || "Release TBA";
       var overview = it.overview ? '<div class="trending-overview">' + escHtml(it.overview) + '</div>' : "";
       return '<article class="trending-card">' +
@@ -6749,12 +7578,14 @@
           '<div class="trending-title">' + escHtml(it.title) + '</div>' +
           '<div class="trending-date">' + escHtml(dateText) + '</div>' +
           overview +
-        '</div></article>';
+        '</div>' +
+      '</article>';
     }).join("");
   }
 
   function applyTrendingFilter() {
-    var mBlock = $("trendingMoviesBlock"), sBlock = $("trendingSeriesBlock");
+    var mBlock = $("trendingMoviesBlock");
+    var sBlock = $("trendingSeriesBlock");
     var limitRow = $("trendingLimitRow");
     var effLimit = (trendingFilter === "all") ? 10 : trendingLimit;
     if (limitRow) limitRow.classList.toggle("hidden", trendingFilter === "all");
@@ -6763,16 +7594,20 @@
     if (sTitle) sTitle.textContent = "Top " + effLimit + " Trending Series";
     renderTrendingGrid($("trendingMoviesGrid"), (trendingData.movies || []).slice(0, effLimit));
     renderTrendingGrid($("trendingSeriesGrid"), (trendingData.series || []).slice(0, effLimit));
-    var hasM = (trendingData.movies || []).length > 0, hasS = (trendingData.series || []).length > 0;
+    var hasM = (trendingData.movies || []).length > 0;
+    var hasS = (trendingData.series || []).length > 0;
     if (mBlock) mBlock.classList.toggle("hidden", !hasM || trendingFilter === "series");
     if (sBlock) sBlock.classList.toggle("hidden", !hasS || trendingFilter === "movies");
   }
 
   function loadTrending(force) {
     var status = $("trendingStatus");
-    var reqLimit = (trendingFilter === "all") ? 10 : trendingLimit;
-    if (status) { status.classList.remove("hidden"); status.textContent = "Fetching top trending movies & series…"; }
-    fetch(getApiUrl("/api/trending?limit=30" + (force ? "&refresh=1" : "")))
+    if (status) {
+      status.classList.remove("hidden");
+      status.textContent = "Fetching top trending movies & series…";
+    }
+    var url = getApiUrl("/api/trending?limit=30" + (force ? "&refresh=1" : ""));
+    fetch(url)
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
         trendingLoaded = true;
@@ -6781,27 +7616,37 @@
         if (status) {
           if (trendingData.movies.length === 0 && trendingData.series.length === 0) {
             status.textContent = "No trending items available right now. Tap Refresh to try again.";
-          } else { status.classList.add("hidden"); }
+          } else {
+            status.classList.add("hidden");
+          }
         }
       })
       .catch(function () {
-        if (status) { status.classList.remove("hidden"); status.textContent = "Unable to load trending list right now. Check your internet connection and tap Refresh."; }
+        if (status) {
+          status.classList.remove("hidden");
+          status.textContent = "Unable to load trending list right now. Check your internet connection and tap Refresh.";
+        }
       });
   }
 
   var btnRefreshTrending = $("btnRefreshTrending");
   if (btnRefreshTrending) btnRefreshTrending.addEventListener("click", function () { loadTrending(true); });
+
   Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn:not(.trending-limit-btn)")).forEach(function (b) {
     b.addEventListener("click", function () {
       trendingFilter = b.getAttribute("data-trend-filter") || "all";
-      Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn:not(.trending-limit-btn)")).forEach(function (x) { x.classList.toggle("active", x === b); });
+      Array.prototype.slice.call(document.querySelectorAll(".trending-filter-btn:not(.trending-limit-btn)")).forEach(function (x) {
+        x.classList.toggle("active", x === b);
+      });
       applyTrendingFilter();
     });
   });
   Array.prototype.slice.call(document.querySelectorAll(".trending-limit-btn")).forEach(function (b) {
     b.addEventListener("click", function () {
       trendingLimit = parseInt(b.getAttribute("data-trend-limit") || "10", 10);
-      Array.prototype.slice.call(document.querySelectorAll(".trending-limit-btn")).forEach(function (x) { x.classList.toggle("active", x === b); });
+      Array.prototype.slice.call(document.querySelectorAll(".trending-limit-btn")).forEach(function (x) {
+        x.classList.toggle("active", x === b);
+      });
       applyTrendingFilter();
     });
   });
@@ -6809,28 +7654,47 @@
   function loadTmdbStatus() {
     var st = $("tmdbKeyStatus");
     if (!st) return;
-    fetch(getApiUrl("/api/settings/tmdb")).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.configured) { st.textContent = "TMDB connected (" + (d.masked || "active") + ")"; st.style.color = "#38ef7d"; }
-      else { st.textContent = "Fallback active"; st.style.color = "var(--text-muted)"; }
-    }).catch(function () {});
+    fetch(getApiUrl("/api/settings/tmdb"))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.configured) {
+          st.textContent = "TMDB connected (" + (d.masked || "active") + ")";
+          st.style.color = "#38ef7d";
+        } else {
+          st.textContent = "Fallback active";
+          st.style.color = "var(--text-muted)";
+        }
+      }).catch(function () {});
   }
+
   var btnSaveTmdbKey = $("btnSaveTmdbKey");
   if (btnSaveTmdbKey) {
     btnSaveTmdbKey.addEventListener("click", function () {
       var inp = $("tmdbKeyInput");
       var key = inp ? inp.value.trim() : "";
       fetch(getApiUrl("/api/settings/tmdb"), {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: key })
-      }).then(function (r) { return r.json(); }).then(function () {
-        trendingLoaded = false;
-        if (inp) inp.value = "";
-        loadTmdbStatus();
-        toast(key ? "TMDB API key saved! Refreshing Trending…" : "TMDB API key cleared.");
-      }).catch(function () { toast("Failed to save TMDB key"); });
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey: key })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function () {
+          trendingLoaded = false;
+          if (inp) inp.value = "";
+          loadTmdbStatus();
+          toast(key ? "TMDB API key saved! Refreshing Trending…" : "TMDB API key cleared.");
+        })
+        .catch(function () { toast("Failed to save TMDB key"); });
     });
   }
+
   var btnOpenServerFromSettings = $("btnOpenServerFromSettings");
-  if (btnOpenServerFromSettings) btnOpenServerFromSettings.addEventListener("click", function () { var b = $("btnConfigureServer"); if (b) b.click(); });
+  if (btnOpenServerFromSettings) {
+    btnOpenServerFromSettings.addEventListener("click", function () {
+      var cfgBtn = $("btnConfigureServer");
+      if (cfgBtn) cfgBtn.click();
+    });
+  }
 })();
 </script>
 </body>

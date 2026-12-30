@@ -2,8 +2,6 @@ package streamengine
 
 import (
 	"encoding/json"
-	"fmt"
-	"html"
 	"io"
 	"net/http"
 	"net/url"
@@ -34,13 +32,6 @@ type TrendingPayload struct {
 	Series      []TrendingItem `json:"series"`
 }
 
-type parsedEntry struct {
-	title         string
-	year          string
-	normalizedKey string
-	mediaType     string
-}
-
 var (
 	trendingMu     sync.Mutex
 	trendingCache  *TrendingPayload
@@ -50,18 +41,7 @@ var (
 	tmdbKeyFile    string
 	trendingTTLMs  = int64(15 * 60 * 1000)
 
-	reDetailLink = regexp.MustCompile(`(?i)<a[^>]*href=["'][^"']*details\.php\?id=\d+[^"']*["'][^>]*>([^<]{4,220})</a>`)
-	reTdLink     = regexp.MustCompile(`(?i)<td[^>]*>\s*<a[^>]*>([^<]{6,220})</a>`)
-	reBracket    = regexp.MustCompile(`\[[^\]]*\]`)
-	reBrace      = regexp.MustCompile(`\{[^}]*\}`)
-	reSpaces     = regexp.MustCompile(`\s+`)
-	reYear       = regexp.MustCompile(`\b(19\d{2}|20\d{2})\b`)
-	reSeries     = regexp.MustCompile(`(?i)\b(S\d{1,2}(?:E\d{1,2})?|Season\s*\d+|Complete\s*Series|EP?\d{1,2})\b`)
-	reCut        = regexp.MustCompile(`(?i)\b(S\d{1,2}(?:E\d{1,2})?(?:-E?\d{1,2})?|Season\s*\d+|Complete\s*Series|2160p|1080p|720p|480p|4K|UHD|HDR|HDR10\+?|DV|DoVi|WEB-?DL|WEBRip|BluRay|BDRip|BRRip|HDTS|HDCAM|CAM|TS|HDTV|DVDScr|x264|x265|H\.?264|H\.?265|HEVC|AV1|10bit|AAC|AC3|EAC3|DDP?5\.1|ATMOS|TrueHD|DTS|PROPER|REPACK|EXTENDED|UNRATED|DIRECTORS\s*CUT|CLEAN|NEW\s*SOURCE|MULTI|DUAL)\b`)
-	reTrailPunct = regexp.MustCompile(`[()\-–—:]+$`)
-	reNonAlnum   = regexp.MustCompile(`[^a-z0-9]+`)
-	reSlugClean  = regexp.MustCompile(`[^a-z0-9 ]+`)
-	reHTMLTags   = regexp.MustCompile(`<[^>]+>`)
+	reYear = regexp.MustCompile(`(19\d{2}|20\d{2})`)
 )
 
 func initTmdbKeyStorage(dataDir string) {
@@ -114,535 +94,198 @@ func getTrending(force bool, limit int) TrendingPayload {
 	trendingMu.Unlock()
 
 	tmdbKey := getTmdbKey()
-	// Request highest-seeded (trending) first; fall back to plain category page if empty
-	moviesHTML := httpGetText("https://uindex.org/search.php?c=1&sort=seeders&order=desc")
-	if moviesHTML == "" || len(parseTitlesFromHTML(moviesHTML)) == 0 {
-		moviesHTML = httpGetText("https://uindex.org/search.php?c=1")
-	}
-	tvHTML := httpGetText("https://uindex.org/search.php?c=2&sort=seeders&order=desc")
-	if tvHTML == "" || len(parseTitlesFromHTML(tvHTML)) == 0 {
-		tvHTML = httpGetText("https://uindex.org/search.php?c=2")
-	}
-	var homeHTML string
-	if moviesHTML == "" || tvHTML == "" {
-		homeHTML = httpGetText("https://uindex.org/")
+	var movies []TrendingItem
+	var series []TrendingItem
+	usedTmdb := false
+
+	// 1. Primary: Official TMDB Weekly Trending API (supports both v3 api_key and v4 Bearer token)
+	if tmdbKey != "" {
+		movies = fetchTmdbTrending("movie", tmdbKey, 30)
+		series = fetchTmdbTrending("tv", tmdbKey, 30)
+		usedTmdb = len(movies) > 0 || len(series) > 0
 	}
 
-	var movieCands, seriesCands []parsedEntry
-	if moviesHTML != "" {
-		for _, raw := range parseTitlesFromHTML(moviesHTML) {
-			if !isExcludedContent(raw) && !reSeries.MatchString(raw) {
-				if p := parseCleanTitle(raw, "movie"); p != nil {
-					movieCands = append(movieCands, *p)
-				}
-			}
-		}
+	// 2. Instant zero-key fallback: Cinemeta Top Trending catalog (posters, IMDb ratings, dates, synopses)
+	if len(movies) == 0 {
+		movies = fetchCinemetaCatalog("movie", 30)
 	}
-	if tvHTML != "" {
-		for _, raw := range parseTitlesFromHTML(tvHTML) {
-			if !isExcludedContent(raw) {
-				if p := parseCleanTitle(raw, "series"); p != nil {
-					seriesCands = append(seriesCands, *p)
-				}
-			}
-		}
-	}
-	if homeHTML != "" && (len(movieCands) == 0 || len(seriesCands) == 0) {
-		for _, raw := range parseTitlesFromHTML(homeHTML) {
-			if isExcludedContent(raw) {
-				continue
-			}
-			if reSeries.MatchString(raw) {
-				if p := parseCleanTitle(raw, "series"); p != nil {
-					seriesCands = append(seriesCands, *p)
-				}
-			} else {
-				if p := parseCleanTitle(raw, "movie"); p != nil {
-					movieCands = append(movieCands, *p)
-				}
-			}
-		}
+	if len(series) == 0 {
+		series = fetchCinemetaCatalog("series", 30)
 	}
 
-	dMovies := deduplicateEntries(movieCands)
-	if len(dMovies) > 30 {
-		dMovies = dMovies[:30]
+	if movies == nil {
+		movies = []TrendingItem{}
 	}
-	dSeries := deduplicateEntries(seriesCands)
-	if len(dSeries) > 30 {
-		dSeries = dSeries[:30]
-	}
-
-	movies := make([]TrendingItem, 0, len(dMovies))
-	for i, e := range dMovies {
-		movies = append(movies, enrichTrendingItem(i+1, e, tmdbKey))
-	}
-	series := make([]TrendingItem, 0, len(dSeries))
-	for i, e := range dSeries {
-		series = append(series, enrichTrendingItem(i+1, e, tmdbKey))
+	if series == nil {
+		series = []TrendingItem{}
 	}
 
 	payload := TrendingPayload{
 		UpdatedAt:   time.Now().UnixMilli(),
-		TmdbEnabled: tmdbKey != "",
+		TmdbEnabled: usedTmdb,
 		Movies:      movies,
 		Series:      series,
 	}
 
 	if len(movies) > 0 || len(series) > 0 {
 		trendingMu.Lock()
-		trendingCache = &payload
+		cp := payload
+		trendingCache = &cp
 		trendingLastMs = time.Now().UnixMilli()
 		trendingMu.Unlock()
 	}
+
 	return slicePayload(payload, limit)
 }
 
 func slicePayload(p TrendingPayload, limit int) TrendingPayload {
-	m := p.Movies
-	if len(m) > limit {
-		m = m[:limit]
+	out := p
+	if len(out.Movies) > limit {
+		out.Movies = out.Movies[:limit]
 	}
-	s := p.Series
-	if len(s) > limit {
-		s = s[:limit]
-	}
-	return TrendingPayload{
-		UpdatedAt:   p.UpdatedAt,
-		TmdbEnabled: p.TmdbEnabled,
-		Movies:      m,
-		Series:      s,
-	}
-}
-
-func parseTitlesFromHTML(body string) []string {
-	var out []string
-	for _, m := range reDetailLink.FindAllStringSubmatch(body, -1) {
-		t := strings.TrimSpace(html.UnescapeString(m[1]))
-		if t != "" {
-			out = append(out, t)
-		}
-	}
-	if len(out) == 0 {
-		for _, m := range reTdLink.FindAllStringSubmatch(body, -1) {
-			t := strings.TrimSpace(html.UnescapeString(m[1]))
-			if len(t) >= 6 && !strings.Contains(strings.ToLower(t), "http") {
-				out = append(out, t)
-			}
-		}
+	if len(out.Series) > limit {
+		out.Series = out.Series[:limit]
 	}
 	return out
 }
 
-func isExcludedContent(raw string) bool {
-	lower := strings.ToLower(raw)
-	blocked := []string{
-		"xxx", "porn", "adult", "erotic", "hentai", "nsfw", "18+", "onlyfans",
-		"brazzers", "bangbros", "naughtyamerica", "playboy", "sex ",
-		"repack", "fitgirl", "dodi", "codex", "skidrow", "plaza", "elamigos",
-		"gog", "steamrip", "crack", "keygen", "patch", "iso", "ps4", "ps5",
-		"nsw", "switch", "xbox", "pc game", "apk", "macos", "windows", "x64",
-		"flac", "mp3", "320kbps", "discography", "album", "ost", "ebook", "epub", "pdf",
-	}
-	for _, b := range blocked {
-		if strings.Contains(lower, b) {
-			return true
-		}
-	}
-	return false
-}
-
-func parseCleanTitle(raw, mediaType string) *parsedEntry {
-	s := reBracket.ReplaceAllString(raw, " ")
-	s = reBrace.ReplaceAllString(s, " ")
-	s = strings.ReplaceAll(s, ".", " ")
-	s = strings.ReplaceAll(s, "_", " ")
-	s = strings.TrimSpace(reSpaces.ReplaceAllString(s, " "))
-
-	year := ""
-	cutIdx := len(s)
-	if ym := reYear.FindStringIndex(s); ym != nil {
-		year = s[ym[0]:ym[1]]
-		if ym[0] > 1 && ym[0] < cutIdx {
-			cutIdx = ym[0]
-		}
-	}
-	if tm := reCut.FindStringIndex(s); tm != nil {
-		if tm[0] > 1 && tm[0] < cutIdx {
-			cutIdx = tm[0]
-		}
+func fetchTmdbTrending(mediaType, key string, maxItems int) []TrendingItem {
+	var out []TrendingItem
+	isBearer := strings.HasPrefix(key, "eyJ")
+	itemType := "movie"
+	if mediaType == "tv" {
+		itemType = "series"
 	}
 
-	title := strings.TrimSpace(s[:cutIdx])
-	title = reTrailPunct.ReplaceAllString(title, "")
-	title = strings.TrimSpace(reSpaces.ReplaceAllString(title, " "))
-	if len(title) < 2 || len(title) > 90 {
-		return nil
-	}
-	norm := reNonAlnum.ReplaceAllString(strings.ToLower(title), "")
-	if len(norm) < 2 {
-		return nil
-	}
-	return &parsedEntry{
-		title:         title,
-		year:          year,
-		normalizedKey: norm,
-		mediaType:     mediaType,
-	}
-}
-
-func deduplicateEntries(in []parsedEntry) []parsedEntry {
-	idxMap := make(map[string]int, len(in))
-	out := make([]parsedEntry, 0, len(in))
-	for _, e := range in {
-		if idx, exists := idxMap[e.normalizedKey]; exists {
-			if out[idx].year == "" && e.year != "" {
-				out[idx] = e
-			}
+	for page := 1; page <= 2 && len(out) < maxItems; page++ {
+		var u string
+		var bearer string
+		if isBearer {
+			u = "https://api.themoviedb.org/3/trending/" + mediaType + "/week?language=en-US&page=" + strconv.Itoa(page)
+			bearer = key
 		} else {
-			idxMap[e.normalizedKey] = len(out)
-			out = append(out, e)
+			u = "https://api.themoviedb.org/3/trending/" + mediaType + "/week?language=en-US&page=" + strconv.Itoa(page) + "&api_key=" + url.QueryEscape(key)
 		}
-	}
-	return out
-}
-
-func enrichTrendingItem(rank int, e parsedEntry, tmdbKey string) TrendingItem {
-	if tmdbKey != "" {
-		if it := fetchTmdbItem(e, tmdbKey); it != nil {
-			it.Rank = rank
-			return *it
-		}
-	}
-	if e.mediaType == "series" {
-		if it := fetchTvMazeItem(e); it != nil {
-			it.Rank = rank
-			if it.PosterURL == "" {
-				if imdb := fetchImdbSuggestionItem(e); imdb != nil {
-					it.PosterURL = imdb.PosterURL
-					if it.ReleaseDate == "" {
-						it.ReleaseDate = imdb.ReleaseDate
-					}
-				}
-			}
-			return *it
-		}
-		if imdb := fetchImdbSuggestionItem(e); imdb != nil {
-			imdb.Rank = rank
-			return *imdb
-		}
-	} else {
-		imdb := fetchImdbSuggestionItem(e)
-		itunes := fetchItunesItem(e)
-		if imdb != nil {
-			imdb.Rank = rank
-			if imdb.PosterURL == "" && itunes != nil {
-				imdb.PosterURL = itunes.PosterURL
-			}
-			if itunes != nil && len(itunes.ReleaseDate) >= 10 {
-				imdb.ReleaseDate = itunes.ReleaseDate
-			}
-			if itunes != nil && itunes.Overview != "" {
-				imdb.Overview = itunes.Overview
-			}
-			return *imdb
-		}
-		if itunes != nil {
-			itunes.Rank = rank
-			return *itunes
-		}
-	}
-	return TrendingItem{
-		Rank:        rank,
-		Title:       e.title,
-		Year:        e.year,
-		Type:        e.mediaType,
-		ReleaseDate: e.year,
-	}
-}
-
-func fetchTmdbItem(e parsedEntry, apiKey string) *TrendingItem {
-	endpoint := "movie"
-	if e.mediaType == "series" {
-		endpoint = "tv"
-	}
-	q := url.QueryEscape(e.title)
-	yp := ""
-	if e.year != "" {
-		if e.mediaType == "series" {
-			yp = "&first_air_date_year=" + e.year
-		} else {
-			yp = "&year=" + e.year
-		}
-	}
-	body := httpGetText(fmt.Sprintf("https://api.themoviedb.org/3/search/%s?api_key=%s&query=%s%s&include_adult=false", endpoint, url.QueryEscape(apiKey), q, yp))
-	if body == "" {
-		return nil
-	}
-	var res struct {
-		Results []struct {
-			Title        string  `json:"title"`
-			Name         string  `json:"name"`
-			ReleaseDate  string  `json:"release_date"`
-			FirstAirDate string  `json:"first_air_date"`
-			PosterPath   string  `json:"poster_path"`
-			VoteAverage  float64 `json:"vote_average"`
-			Overview     string  `json:"overview"`
-		} `json:"results"`
-	}
-	if err := json.Unmarshal([]byte(body), &res); err != nil || len(res.Results) == 0 {
-		return nil
-	}
-	f := res.Results[0]
-	title := f.Title
-	rel := f.ReleaseDate
-	if e.mediaType == "series" {
-		title = f.Name
-		rel = f.FirstAirDate
-	}
-	if title == "" {
-		title = e.title
-	}
-	yr := e.year
-	if len(rel) >= 4 {
-		yr = rel[:4]
-	}
-	poster := ""
-	if f.PosterPath != "" {
-		poster = "https://image.tmdb.org/t/p/w500" + f.PosterPath
-	}
-	return &TrendingItem{
-		Title:       title,
-		Year:        yr,
-		Type:        e.mediaType,
-		PosterURL:   poster,
-		ReleaseDate: rel,
-		Rating:      f.VoteAverage,
-		Overview:    f.Overview,
-	}
-}
-
-func fetchImdbSuggestionItem(e parsedEntry) *TrendingItem {
-	slug := strings.TrimSpace(reSlugClean.ReplaceAllString(strings.ToLower(e.title), ""))
-	slug = reSpaces.ReplaceAllString(slug, "_")
-	if slug == "" {
-		return nil
-	}
-	firstChar := string(slug[0])
-	body := httpGetText(fmt.Sprintf("https://v3.sg.media-imdb.com/suggestion/%s/%s.json", firstChar, url.QueryEscape(slug)))
-	if body == "" {
-		return nil
-	}
-	var res struct {
-		D []struct {
-			ID  string `json:"id"`
-			L   string `json:"l"`
-			QID string `json:"qid"`
-			Y   int    `json:"y"`
-			S   string `json:"s"`
-			I   *struct {
-				ImageURL string `json:"imageUrl"`
-			} `json:"i"`
-		} `json:"d"`
-	}
-	if err := json.Unmarshal([]byte(body), &res); err != nil || len(res.D) == 0 {
-		return nil
-	}
-	wantYear, _ := strconv.Atoi(e.year)
-	bestIdx := -1
-	for i, c := range res.D {
-		isMatch := false
-		if e.mediaType == "series" {
-			isMatch = c.QID == "tvSeries" || c.QID == "tvMiniSeries" || c.QID == "tvSpecial"
-		} else {
-			isMatch = c.QID == "movie" || c.QID == "tvMovie" || c.QID == "video"
-		}
-		if !isMatch || c.I == nil || c.I.ImageURL == "" {
+		body := httpGetJSON(u, bearer)
+		if body == "" {
 			continue
 		}
-		if wantYear > 0 && c.Y == wantYear {
-			bestIdx = i
-			break
-		}
-		if bestIdx == -1 {
-			bestIdx = i
-		}
-	}
-	if bestIdx == -1 {
-		return nil
-	}
-	chosen := res.D[bestIdx]
-	poster := strings.Replace(chosen.I.ImageURL, "._V1_.jpg", "._V1_SX600.jpg", 1)
-	yr := e.year
-	if chosen.Y > 0 {
-		yr = strconv.Itoa(chosen.Y)
-	}
-	title := chosen.L
-	if title == "" {
-		title = e.title
-	}
-	ov := ""
-	if chosen.S != "" {
-		ov = "Starring: " + chosen.S
-	}
-	rating := 0.0
-	rel := yr
-	// Enrich with IMDb rating, release date, and synopsis via public Cinemeta API
-	if strings.HasPrefix(chosen.ID, "tt") {
-		cType := "movie"
-		if e.mediaType == "series" {
-			cType = "series"
-		}
-		if cBody := httpGetText(fmt.Sprintf("https://v3-cinemeta.strem.io/meta/%s/%s.json", cType, chosen.ID)); cBody != "" {
-			var cRes struct {
-				Meta struct {
-					ImdbRating  string `json:"imdbRating"`
-					Released    string `json:"released"`
-					Description string `json:"description"`
-				} `json:"meta"`
-			}
-			if err := json.Unmarshal([]byte(cBody), &cRes); err == nil {
-				if rVal, err := strconv.ParseFloat(strings.TrimSpace(cRes.Meta.ImdbRating), 64); err == nil && rVal > 0 {
-					rating = rVal
-				}
-				if len(cRes.Meta.Released) >= 10 {
-					rel = cRes.Meta.Released[:10]
-				}
-				if strings.TrimSpace(cRes.Meta.Description) != "" {
-					ov = strings.TrimSpace(cRes.Meta.Description)
-				}
-			}
-		}
-	}
-	return &TrendingItem{
-		Title:       title,
-		Year:        yr,
-		Type:        e.mediaType,
-		PosterURL:   poster,
-		ReleaseDate: rel,
-		Rating:      rating,
-		Overview:    ov,
-	}
-}
-
-func fetchTvMazeItem(e parsedEntry) *TrendingItem {
-	body := httpGetText("https://api.tvmaze.com/singlesearch/shows?q=" + url.QueryEscape(e.title))
-	if body == "" {
-		return nil
-	}
-	var res struct {
-		Name      string `json:"name"`
-		Premiered string `json:"premiered"`
-		Summary   string `json:"summary"`
-		Image     *struct {
-			Original string `json:"original"`
-			Medium   string `json:"medium"`
-		} `json:"image"`
-		Rating *struct {
-			Average float64 `json:"average"`
-		} `json:"rating"`
-	}
-	if err := json.Unmarshal([]byte(body), &res); err != nil {
-		return nil
-	}
-	title := res.Name
-	if title == "" {
-		title = e.title
-	}
-	yr := e.year
-	if len(res.Premiered) >= 4 {
-		yr = res.Premiered[:4]
-	}
-	img := ""
-	if res.Image != nil {
-		if res.Image.Original != "" {
-			img = res.Image.Original
-		} else {
-			img = res.Image.Medium
-		}
-	}
-	rating := 0.0
-	if res.Rating != nil {
-		rating = res.Rating.Average
-	}
-	sum := strings.TrimSpace(reHTMLTags.ReplaceAllString(res.Summary, ""))
-	return &TrendingItem{
-		Title:       title,
-		Year:        yr,
-		Type:        "series",
-		PosterURL:   img,
-		ReleaseDate: res.Premiered,
-		Rating:      rating,
-		Overview:    sum,
-	}
-}
-
-func fetchItunesItem(e parsedEntry) *TrendingItem {
-	term := e.title
-	if e.year != "" {
-		term = e.title + " " + e.year
-	}
-	queryIt := func(t string) *TrendingItem {
-		body := httpGetText("https://itunes.apple.com/search?media=movie&entity=movie&limit=1&term=" + url.QueryEscape(t))
-		if body == "" {
-			return nil
-		}
-		var res struct {
+		var parsed struct {
 			Results []struct {
-				TrackName        string `json:"trackName"`
-				ReleaseDate      string `json:"releaseDate"`
-				ArtworkUrl100    string `json:"artworkUrl100"`
-				LongDescription  string `json:"longDescription"`
-				ShortDescription string `json:"shortDescription"`
+				Title        string  `json:"title"`
+				Name         string  `json:"name"`
+				ReleaseDate  string  `json:"release_date"`
+				FirstAirDate string  `json:"first_air_date"`
+				PosterPath   string  `json:"poster_path"`
+				VoteAverage  float64 `json:"vote_average"`
+				Overview     string  `json:"overview"`
 			} `json:"results"`
 		}
-		if err := json.Unmarshal([]byte(body), &res); err != nil || len(res.Results) == 0 {
-			return nil
+		if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+			continue
 		}
-		f := res.Results[0]
-		rel := f.ReleaseDate
-		if len(rel) >= 10 {
-			rel = rel[:10]
-		}
-		yr := e.year
-		if len(rel) >= 4 {
-			yr = rel[:4]
-		}
-		art := strings.Replace(f.ArtworkUrl100, "100x100bb", "600x900bb", 1)
-		desc := f.LongDescription
-		if desc == "" {
-			desc = f.ShortDescription
-		}
-		title := f.TrackName
-		if title == "" {
-			title = e.title
-		}
-		return &TrendingItem{
-			Title:       title,
-			Year:        yr,
-			Type:        "movie",
-			PosterURL:   art,
-			ReleaseDate: rel,
-			Overview:    desc,
+		for _, r := range parsed.Results {
+			if len(out) >= maxItems {
+				break
+			}
+			title := strings.TrimSpace(r.Title)
+			relDate := strings.TrimSpace(r.ReleaseDate)
+			if mediaType == "tv" {
+				title = strings.TrimSpace(r.Name)
+				relDate = strings.TrimSpace(r.FirstAirDate)
+			}
+			if title == "" {
+				continue
+			}
+			year := ""
+			if len(relDate) >= 4 {
+				year = relDate[:4]
+			}
+			posterURL := ""
+			if strings.TrimSpace(r.PosterPath) != "" {
+				posterURL = "https://image.tmdb.org/t/p/w500" + strings.TrimSpace(r.PosterPath)
+			}
+			out = append(out, TrendingItem{
+				Rank:        len(out) + 1,
+				Title:       title,
+				Year:        year,
+				Type:        itemType,
+				PosterURL:   posterURL,
+				ReleaseDate: relDate,
+				Rating:      r.VoteAverage,
+				Overview:    strings.TrimSpace(r.Overview),
+			})
 		}
 	}
-	if it := queryIt(term); it != nil {
-		return it
-	}
-	if e.year != "" {
-		return queryIt(e.title)
-	}
-	return nil
+	return out
 }
 
-func httpGetText(u string) string {
-	client := &http.Client{Timeout: 7 * time.Second}
-	req, err := http.NewRequest(http.MethodGet, u, nil)
+func fetchCinemetaCatalog(mediaType string, maxItems int) []TrendingItem {
+	var out []TrendingItem
+	u := "https://v3-cinemeta.strem.io/catalog/" + mediaType + "/top.json"
+	body := httpGetJSON(u, "")
+	if body == "" {
+		return out
+	}
+	var parsed struct {
+		Metas []struct {
+			Name        string `json:"name"`
+			ReleaseInfo string `json:"releaseInfo"`
+			Released    string `json:"released"`
+			Poster      string `json:"poster"`
+			ImdbRating  string `json:"imdbRating"`
+			Description string `json:"description"`
+		} `json:"metas"`
+	}
+	if err := json.Unmarshal([]byte(body), &parsed); err != nil {
+		return out
+	}
+	itemType := "movie"
+	if mediaType == "series" {
+		itemType = "series"
+	}
+	for _, m := range parsed.Metas {
+		if len(out) >= maxItems {
+			break
+		}
+		title := strings.TrimSpace(m.Name)
+		if title == "" {
+			continue
+		}
+		relDate := strings.TrimSpace(m.ReleaseInfo)
+		if len(m.Released) >= 10 {
+			relDate = m.Released[:10]
+		}
+		year := ""
+		if match := reYear.FindString(m.ReleaseInfo + " " + m.Released); match != "" {
+			year = match
+		}
+		rating, _ := strconv.ParseFloat(strings.TrimSpace(m.ImdbRating), 64)
+		out = append(out, TrendingItem{
+			Rank:        len(out) + 1,
+			Title:       title,
+			Year:        year,
+			Type:        itemType,
+			PosterURL:   strings.TrimSpace(m.Poster),
+			ReleaseDate: relDate,
+			Rating:      rating,
+			Overview:    strings.TrimSpace(m.Description),
+		})
+	}
+	return out
+}
+
+func httpGetJSON(urlStr, bearerToken string) string {
+	client := &http.Client{Timeout: 8 * time.Second}
+	req, err := http.NewRequest("GET", urlStr, nil)
 	if err != nil {
 		return ""
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (iPad; StreamEntity)")
-	req.Header.Set("Accept", "text/html,application/json;q=0.9,*/*;q=0.8")
+	req.Header.Set("User-Agent", "StreamEntity-iOS/6.0")
+	req.Header.Set("Accept", "application/json")
+	if bearerToken != "" {
+		req.Header.Set("Authorization", "Bearer "+bearerToken)
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return ""
